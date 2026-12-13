@@ -1,4 +1,4 @@
-"""Recompute the post hoc Vallet contrasts and count metatype links for Table S8.
+"""Recompute the Vallet contrasts, metatype links and scMC workflow comparison in S8.
 
 Use the extended workbook with 57 populated S8 rows or the revised supplement.
 All calculations use archived paired observations. No model is fitted here.
@@ -16,6 +16,7 @@ from zipfile import ZipFile
 from lxml import etree as ET
 import numpy as np
 from openpyxl import load_workbook
+from scmc_s8 import BREAKS, LAST_ROW, comparisons
 
 SEEDS = (1, 18)
 BOTH, MATCHED = "donor_excluded", "donor_excluded_culture_matched"
@@ -157,10 +158,10 @@ def text_cell(sheet, address, value):
     node.text = value
 
 
-def extend(sheet, contrasts, sensitivity, links, common):
+def extend(sheet, contrasts, sensitivity, links, common, direct):
     data, merges = sheet.find(NS+"sheetData"), sheet.find(NS+"mergeCells")
     original = {int(r.get("r")): r for r in data}
-    require(max(original) in (57, 86), "Expected extended or revised Table S8")
+    require(max(original) in (57, 86, LAST_ROW), "Expected extended or revised Table S8")
     for idx, row in original.items():
         if idx > 57:
             data.remove(row)
@@ -172,7 +173,9 @@ def extend(sheet, contrasts, sensitivity, links, common):
         return [cell.get("s") for cell in original[row]]
 
     def add(idx, values=(), kind="space", formulas=None):
-        height = {"space": 8, "title": 24, "note": 31, "head": 32, "value": 18, "count": 18, "loo": 18}[kind]
+        height = {"space": 8, "title": 24, "note": 31, "head": 32}.get(kind, 18)
+        if idx in (100, 110):
+            height = 45
         row = ET.SubElement(data, NS+"row", r=str(idx), ht=str(height), customHeight="1")
         if not values:
             return
@@ -183,6 +186,15 @@ def extend(sheet, contrasts, sensitivity, links, common):
             fmt = styles(35)
         else:
             fmt = styles(46 + idx % 2)
+            if kind in ("means", "metric", "culture"):
+                decimal = styles(36 + idx % 2)[2]
+                if kind == "culture":
+                    fmt[5] = fmt[2]
+                    fmt[1:5] = [decimal] * 4
+                elif kind == "means":
+                    fmt[2:] = [decimal] * 4
+                else:
+                    fmt[2:5] = [decimal] * 3
             if kind == "loo":
                 fmt[5] = fmt[2]
             if kind == "count":
@@ -231,16 +243,19 @@ def extend(sheet, contrasts, sensitivity, links, common):
              "M4, full scMACA", "Additional links (M3 − M2)"], "head")
     for i, values in enumerate(links, 83):
         add(i, values, "count", {"F": f"D{i}-C{i}"})
+    for i, (kind, values, formulas) in direct.items():
+        add(i, values, kind, formulas)
     merges.set("count", str(len(merges)))
-    sheet.find(NS+"dimension").set("ref", "A1:F86")
+    sheet.find(NS+"dimension").set("ref", f"A1:F{LAST_ROW if direct else 86}")
     breaks = sheet.find(NS+"rowBreaks")
-    if not any(b.get("id") == "57" for b in breaks):
-        ET.SubElement(breaks, NS+"brk", id="57", min="0", max="16383", man="1")
+    for row in (57, *(BREAKS if direct else ())):
+        if not any(b.get("id") == str(row) for b in breaks):
+            ET.SubElement(breaks, NS+"brk", id=str(row), min="0", max="16383", man="1")
     for attr in ("count", "manualBreakCount"):
         breaks.set(attr, str(len(breaks)))
 
 
-def update(base, dest, results):
+def update(base, dest, results, direct):
     # Preserve the native print layout, formula caches, hyperlinks and untouched worksheets.
     with ZipFile(base) as src, ZipFile(dest, "w") as out:
         for entry in src.infolist():
@@ -257,10 +272,10 @@ def update(base, dest, results):
                     text_cell(xml, "D5", "Absolute error in each donor’s mean CD25 difference (stimulated minus unstimulated). The two cultures contain different cells. Donors have equal weight.")
                     xml.find(f".//{NS}row[@r='5']").set("ht", "79")
                     text_cell(xml, "A31", "Each study contributed ten donors. Queries and references came from unstimulated T cells in Lawlor (medium alone) and Vallet (DMSO alone). We excluded the query donor and, in Lawlor, the query sequencing run from the references.")
-                    extend(xml, *results)
+                    extend(xml, *results, direct)
                 else:
                     area = xml.find(f".//{NS}definedName[@name='_xlnm.Print_Area'][@localSheetId='7']")
-                    area.text = "'S8'!$A$1:$F$86"
+                    area.text = f"'S8'!$A$1:$F${LAST_ROW if direct else 86}"
                 raw = ET.tostring(xml, encoding="UTF-8", xml_declaration=True, standalone=True)
             out.writestr(entry, raw)
 
@@ -271,6 +286,7 @@ def run():
     parser.add_argument("--induction", type=Path, required=True,
                         help="Figure 5 source workbook, induction CSV or scMACA_table_inputs.zip")
     parser.add_argument("--graphs", type=Path, required=True, help="Graph summary from paper/revision/run.py")
+    parser.add_argument("--scmc", type=Path, help="Donor summaries from paper/scmc_direct/score.py")
     parser.add_argument("--out", type=Path, required=True, help="Fresh directory for final workbook and checks")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
@@ -281,12 +297,14 @@ def run():
     try:
         require(wb.sheetnames == [f"S{i}" for i in range(1, 9)], "Expected S1 to S8")
         sheet = wb["S8"]
-        require(sheet.max_row in (57, 86) and sheet["A57"].value == "Vallet", "Wrong base workbook")
+        require(sheet.max_row in (57, 86, LAST_ROW) and sheet["A57"].value == "Vallet", "Wrong base workbook")
+        require(sheet.max_row != LAST_ROW or args.scmc, "Pass --scmc to retain the direct comparison.")
         original = {c.coordinate: c.value for r in sheet.rows for c in r if c.value is not None}
     finally:
         wb.close()
     results = calculate(args.induction, args.graphs, original)
-    update(args.base, target, results)
+    direct, provenance = comparisons(args.scmc, original) if args.scmc else ({}, {})
+    update(args.base, target, results, direct)
     with ZipFile(target) as z:
         require(z.testzip() is None, "Invalid XLSX archive")
     wb = load_workbook(target, read_only=True, data_only=True)
@@ -299,10 +317,16 @@ def run():
                     require(saved == val if isinstance(val, str) else close(saved, val), f"Check {letter}{i}")
     finally:
         wb.close()
+    for i, (_, row, _) in direct.items():
+        for letter, val in zip("ABCDEF", row):
+            saved = cells[f"{letter}{i}"]
+            require(saved == val if isinstance(val, str) else close(saved, val), f"Check {letter}{i}")
     audit = dict(input_sha256={key: sha256(getattr(args, key).read_bytes()).hexdigest()
                                 for key in ("base", "induction", "graphs")},
                  bootstrap_seed=RESAMPLE_SEED, draws=DRAWS, numpy=np.__version__,
                  positive_at_both_seeds=results[3], donors=10)
+    if direct:
+        audit["scmc"] = provenance
     (args.out / "s8_checks.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
     print(f"Verified paired results, donor sensitivity and link counts in {target.name}.")
 

@@ -106,7 +106,8 @@ def supplementary(output):
         checked = Path(tmp) / "checked"
         subprocess.run([sys.executable, "-B", str(HERE / "update_s8.py"),
                         "--base", str(extended), "--graphs", str(graphs),
-                        "--induction", str(induction), "--out", str(checked)], check=True)
+                        "--induction", str(induction), "--scmc", str(root / "release_assets/scmc_direct"),
+                        "--out", str(checked)], check=True)
         shutil.copyfile(checked / target.name, target)
         shutil.copyfile(checked / "s8_checks.json", output / "s8_checks.json")
 
