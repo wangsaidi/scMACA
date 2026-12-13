@@ -2,7 +2,7 @@
 
 Main Figure 1 is a Visio schematic and is outside this Python collection. Supplementary Figure S1 is included. The links below locate the source of each of the 42 lettered panels.
 
-Run the following command from the complete local analysis package after installation. The private source checkout does not contain the study inputs or figure legends.
+Run the following command from the complete local analysis package after installation. The study inputs and figure legends are stored separately from the code.
 
 ```shell
 python reproduce.py --only main supplement --out results/figures

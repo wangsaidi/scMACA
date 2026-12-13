@@ -31,7 +31,7 @@ The example contains 144 simulated cells in two batches. Supply a numeric cell-b
 
 ## Study workflows
 
-This private checkout contains the plotting and table code. The manuscript, figure legends, cell-level records, fitted coordinates and frozen analysis inputs are stored separately. Running the paper workflows requires the matching local inputs. The simulated example above checks the software and does not reproduce the study results.
+This repository contains the plotting and table code. The manuscript, figure legends, cell-level records, fitted coordinates and frozen analysis inputs are stored separately. Running the paper workflows requires the matching local inputs. The simulated example above checks the software and does not reproduce the study results.
 
 - [Panel index](FIGURE_CODE.md) maps the main and supplementary figures to Python functions.
 - [Figure and table driver](reproduce.py) builds the outputs from the local analysis package.
