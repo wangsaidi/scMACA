@@ -1,0 +1,7 @@
+# Frozen inputs and algorithm source receipts use byte-level hashes.
+* -text
+*.gz binary
+*.npz binary
+*.png binary
+*.pdf binary
+*.xlsx binary

@@ -1,0 +1,17 @@
+{
+  "description": "SHA-256 of the archived fit modules before packaging. In run.py the sole change is a package-relative configuration import. The archived demonstration script is outside the algorithm.",
+  "reference": {
+    "config.py": "24fe7a29299e40a2e88297443ecab15635ae0d0ccd40f28eb8c50e36865d49eb",
+    "scmaca/__init__.py": "90a4606fdb88127ea9d7f850ba8e6854c866d48ac793fede25bc67688457c98a",
+    "scmaca/anchor.py": "7a042bfbee6a58646d923f35521d21bc3af0d48b6455aec79752ff42750d4c97",
+    "scmaca/cluster_estimation.py": "23a1b09f11363e51ba6a5ad6ebe6a698cfde3eb124d72e68210da86fe6bb507f",
+    "scmaca/clustering.py": "696aec284e6d4d6e2375f84a2a4ddfceba0f4f103a825cf2bcdba18825b5e52b",
+    "scmaca/markers.py": "77219c9da2cdf4bbefe51e6f17bed7ce3de267876f452471fe03254868810417",
+    "scmaca/matching.py": "6a99c6b241932368f760051ad5753c05d57aee0e066e215166e09bdc3d981dda",
+    "scmaca/metatype.py": "fc0f1b2757449f6ad7db62f6225a800ada612191138ca70d82714ab31bf2e5ee",
+    "scmaca/preprocessing.py": "6bbb92ca2879b5e8f65671311aa154ac1b604855397091ee73cb59bdb3869c1f",
+    "scmaca/run.py": "f139094651830d6b6cbde21537da886aa0b814fcab5eeae9dbefd8c824d69ad3",
+    "scmaca/snn.py": "34fd4cf1ed54e106360543fb517a86a30f0a57462b268ff70073d614c20a1261"
+  },
+  "fixed_input_control_matching_module_sha256": "79ed58587fc29962262c3dff3d12f137d19b87eb7d3df3827e3c5c1a25d7b8d6"
+}
