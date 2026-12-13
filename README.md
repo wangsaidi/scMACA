@@ -46,6 +46,15 @@ python verify_release.py
 
 To reproduce the study outputs, use the matching local analysis package in a separate directory. Keep the saved data and manuscript text outside this checkout. The package includes its own checksums and instructions.
 
+## Reproduce the matching checks
+
+* [Benchmark a second matching rule](paper/timing/README.md) from three public 10x Genomics archives. Run the two routes in fresh processes and compare their links, order and final coordinates before interpreting elapsed times. The initial fit is timed separately.
+* [Replay the partner comparison](paper/revision/README.md) from the archived fits and protein records. This analysis also restores eligible links among metatypes that already had a partner. The comparison changes partner identity and anchor composition as well as link count.
+* [Recalculate the paired donor contrasts for S8](paper/tables/S8.md) from the extended workbook, the Figure 5 induction records and graph counts. The paired bootstrap resamples donors with predictions fixed.
+* The full local package runs these S8 table checks automatically during `python paper/tables/build.py --out build/tables`. It uses the matching table layouts, input records, archive of table sources and graph summary. These files are separate from the public source release. The standalone S8 command also accepts an extended workbook and an extracted Figure 5 source workbook.
+
+The public timing workflow can be run from raw archives. The other checks require study inputs. A successful simulated example verifies installation only. Always use a fresh output directory.
+
 ## Documentation
 
 - [Algorithm and input formats](docs/algorithm.md)

@@ -1,6 +1,8 @@
 """Build Supplementary Tables S1–S8 and optionally the five figure Source Data workbooks."""
 
 import argparse
+import subprocess
+import sys
 from collections import defaultdict
 from contextlib import contextmanager
 import csv
@@ -89,7 +91,24 @@ def supplementary(output):
         sheet(book, key, spec["notes"], spec["headers"], computed.get(key, spec.get("rows")),
               spec["widths"], {int(k): v for k, v in spec["formats"].items()}, spec["title"])
         add_endpoints(book[key], spec)
-    save_tables(book, output / "scMACA_Supplementary_Tables.xlsx")
+    from revision.apply_revision import apply
+    target = output / "scMACA_Supplementary_Tables.xlsx"
+    with TemporaryDirectory(dir=output) as tmp:
+        base = Path(tmp) / target.name
+        save_tables(book, base)
+        extended = Path(tmp) / "extended.xlsx"
+        apply(base, extended)
+        # Recompute the post hoc S8 block from the matching local source records.
+        # The worked example and the core library never enter this path.
+        root = HERE.parents[1]
+        graphs = HERE.parent / "revision/inputs/partner_effect_20261212/report/graphs.csv"
+        induction = root / "release_assets/scMACA_table_inputs.zip"
+        checked = Path(tmp) / "checked"
+        subprocess.run([sys.executable, "-B", str(HERE / "update_s8.py"),
+                        "--base", str(extended), "--graphs", str(graphs),
+                        "--induction", str(induction), "--out", str(checked)], check=True)
+        shutil.copyfile(checked / target.name, target)
+        shutil.copyfile(checked / "s8_checks.json", output / "s8_checks.json")
 
 
 def verify_input(path, entry):

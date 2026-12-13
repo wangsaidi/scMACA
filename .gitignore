@@ -27,3 +27,11 @@ Thumbs.db
 *.zip
 .env
 .env.*
+
+/archive/
+/inputs/
+/paper_attachments/
+/paper/revision/inputs/
+/paper/tables/inputs/
+/paper/**/data/
+!/paper/revision/input_hashes.json

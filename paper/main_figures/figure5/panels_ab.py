@@ -37,7 +37,7 @@ def draw_a():
     data = Measurements()
     height = 53
     fig = header(height, "a", "T-cell stimulation increases surface CD25 in all ten donors")
-    for x, color, marker, label in [(118, TEAL, "o", "Vehicle"), (140, PLUM, "^", "48 h anti-CD3/CD28")]:
+    for x, color, marker, label in [(116, TEAL, "o", "Unstimulated"), (142, PLUM, "^", "Stimulated (48 h)")]:
         fig.add_artist(Line2D([x/180], [1-3.5/height], transform=fig.transFigure,
                               marker=marker, ms=3.6, mec=color, mfc=color, ls="none"))
         text_at(fig, x + 2.2, 3.5, label, size=6.2, color=color)
@@ -60,7 +60,7 @@ def draw_a():
         ax.tick_params(axis="x", bottom=row == 1, labelbottom=row == 1)
     text_at(fig, 2.4, 28.1, "Cells per bin (%)", rotation=90, ha="center")
     text_at(fig, 90, 50.7, "Normalized surface CD25", ha="center")
-    text_at(fig, 177.5, 50.7, "Δ  stimulated − vehicle mean", ha="right", color=MUTED, size=6)
+    text_at(fig, 177.5, 50.7, "Δ  stimulated − unstimulated mean", ha="right", color=MUTED, size=6)
     return fig
 
 
@@ -100,5 +100,5 @@ def draw_b():
     text_at(fig, 2.1, 27.2, "Estimated induction", ha="center", rotation=90)
     text_at(fig, 59.5, 43.3, "Measured induction", ha="center")
     text_at(fig, 112.0, 27.2, "Stimulated bias", ha="center", rotation=90)
-    text_at(fig, 147.0, 43.3, "Vehicle bias", ha="center")
+    text_at(fig, 147.0, 43.3, "Unstimulated bias", ha="center")
     return fig

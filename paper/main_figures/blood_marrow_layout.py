@@ -181,7 +181,7 @@ def _marrow_type(tile, label, x, y):
     if tile == 0:  # B-neighbour counts on PC axes
         if label.lstrip("−").isdigit():
             if y > 100:  # colour key
-                return 5.65, 0, 1.6
+                return 5.65, 0, 2.5
             return (5.65, 0, 1.05) if y > 86 else (5.65, -1.45, 0)
         return {
             "Input PC1": (6, 2, .65), "scMACA − batch mean": (5.95, 0, 0),
@@ -256,7 +256,14 @@ def print_type(number, tile, value, x, y, size):
     style = (_blood_type(tile, label, y / grid) if number == 3
              else _marrow_type(tile, label, x / grid, y / grid))
     if style is None:
-        return x, y, float(size)
+        # Previously unstyled local headings, counts, percentage labels and
+        # reference scores must remain legible at the 180 mm print width.
+        minimum = 5.65
+        if number == 3 and tile in (5, 6) and "/" in label:
+            minimum = 5.55
+        if number == 4 and tile == 8:
+            minimum = 5.55
+        return x, y, max(float(size), minimum)
     minimum, dx, dy = style
     return x + dx * grid, y + dy * grid, max(float(size), minimum)
 
@@ -286,7 +293,7 @@ class Lettering:
         self.draw(1.4*MM,y*MM,letter,8,True)
         self.draw(5.7*MM,y*MM,title,7,True)
         if note:
-            self.draw(181.7*MM,y*MM,note,5.4,colour=MUTED,align='right')
+            self.draw(181.7*MM,y*MM,note,5.8,colour=MUTED,align='right')
         if letter!='a':
             self.page.draw_line((1.2*MM,(y-3.65)*MM),(181.8*MM,(y-3.65)*MM),color=RULE,width=.35)
 
@@ -420,7 +427,7 @@ def build(number, path, out):
             lab.heading(3.4,'a','Neighbour lineages and B-cell coverage across assays','Both scMACA fits returned input PCs')
             lab.heading(58.6,'b','CD19 and CD20 in B-cell queries and their neighbours')
             lab.heading(138.3,'c','Separation of dendritic cells annotated only in ATAC','Normalised mean distances · seed 1')
-            lab.draw(2*MM,168.7*MM,'¹ Full and centroid equal the shared input PCs.',5,colour=MUTED)
+            lab.draw(2*MM,168.7*MM,'¹ Full and centroid equal the shared input PCs.',5.75,colour=MUTED)
             lab.draw(181.7*MM,168.7*MM,'x, other DCs    y, closest other type    ·    Below diagonal, another type is closer',5.8,
                      colour=MUTED,align='right')
         else:

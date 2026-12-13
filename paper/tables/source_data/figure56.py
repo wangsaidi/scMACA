@@ -348,15 +348,15 @@ def figure5(out):
                        "predicted_induction","signed_bias","absolute_error"]]
     r.sheet("D matching induction",matching,"Fixed-input matching sensitivity. Measured and predicted CD25 induction, signed bias and absolute error for each donor.","pool + seed + donor + matching_arm")
     r.member("caption_matching/induction_values.csv",csv_bytes(matching),len(matching),
-             "Measured and predicted induction from the fixed-input sensitivity. Columns cells_D and cells_N count stimulated and vehicle cells. Signed bias is predicted minus measured.")
+             "Measured and predicted induction from the fixed-input sensitivity. Columns cells_D and cells_N count stimulated and unstimulated cells. Signed bias is predicted minus measured.")
     r.notes.extend([
-        ("Study and pairing","GSE197658. Ten healthy donors contributed parallel vehicle (N) and 48 h anti-CD3/CD28 (D) cultures of CD3-selected T cells. Protein measurements refer to separate cells in the two cultures."),
+        ("Study and pairing","GSE197658. Ten healthy donors contributed parallel unstimulated (N) and anti-CD3/CD28-stimulated (D) cultures of CD3-selected T cells. Protein measurements refer to separate cells in the two cultures."),
         ("Eligibility","9,737 retained RNA/ADT T cells in 20 donor–culture captures. Each query donor supplied RNA to fitting. Its cells were excluded as references for surface CD25 transfer."),
         ("Method codes","pooled_pca = pooled gene centring and scaling (GG). shared_pca = capture-centred and capture-scaled input PCs (CC). centroid = centroid-only scMACA. full = scMACA with refinement."),
         ("Seeds and pools","Panel b and c use seed 1 and both reference cultures. Panel d includes seeds 1 and 18. Both seeds repeat the same donors. The known-culture analysis restricts references to the query culture."),
         ("Transfer checks","Every one of 155,792 predictions was recomputed from the archived reference cell identities and measured CD25. The 4,673,941 slots include ties at the 30th-neighbour cutoff."),
         ("Display geometry","Panel c scales each input PC to [0, 1] across all 9,737 cells. The query plane uses donor 40 and the reference plane uses other donors. Display projection and strip offsets are defined in panel_c.py."),
-        ("Protein units","All protein values and errors are in the archived normalised surface-CD25 units. Induction is mean stimulated minus mean vehicle. A positive signed bias is overestimation."),
+        ("Protein units","All protein values and errors are in the archived normalised surface-CD25 units. Induction is mean stimulated minus mean unstimulated. A positive signed bias is overestimation."),
     ])
     r.definitions=definitions5()
     r.finish()
@@ -387,10 +387,10 @@ def definitions5():
     d={
         "donor":"Study donor identifier. The same ten donors recur across settings and seeds.",
         "donors":"Number of donors entering the equal-donor mean.",
-        "arm":"Measured parallel culture. N = vehicle control. D = 48 h anti-CD3/CD28 stimulation.",
+        "arm":"Measured parallel culture. N = unstimulated. D = 48 h anti-CD3/CD28 stimulation.",
         "cells":"Count of measured T cells in this donor–culture.",
         "mean_CD25":"Arithmetic mean measured, normalised surface CD25 in this donor–culture.",
-        "observed_induction":"Stimulated minus vehicle mean surface CD25 of this donor, in normalised protein units.",
+        "observed_induction":"Stimulated minus unstimulated mean surface CD25 of this donor, in normalised protein units.",
         "display_order":"Donor order starting at 1, sorted by increasing measured induction.",
         "bin_lower":"Inclusive lower CD25 edge, in normalised protein units. Bin width = 0.2.",
         "bin_upper":"Exclusive upper edge except the last bin, which includes 5.0.",
@@ -406,18 +406,18 @@ def definitions5():
         "case":"Two letters identify the gene mean then SD. G = pooled cells, C = donor–culture capture.",
         "center":"Source of each gene mean used in RNA preprocessing: global or capture.",
         "scale":"Source of each gene standard deviation used in RNA preprocessing: global or capture.",
-        "measured_induction":"Measured stimulated mean minus vehicle mean CD25 for one donor.",
-        "predicted_induction":"Predicted stimulated mean minus vehicle mean CD25 for one donor.",
+        "measured_induction":"Measured stimulated mean minus unstimulated mean CD25 for one donor.",
+        "predicted_induction":"Predicted stimulated mean minus unstimulated mean CD25 for one donor.",
         "signed_bias":"Predicted minus measured induction, in normalised CD25 units.",
         "stimulated_error":"Predicted minus measured stimulated mean CD25.",
-        "control_error":"Predicted minus measured vehicle mean CD25.",
+        "control_error":"Predicted minus measured unstimulated mean CD25.",
         "query_id":"Capture-qualified barcode for the illustrated query. Join to barcode in A C measured cells.",
-        "query_arm":"Query culture code. N = vehicle, D = stimulated.",
+        "query_arm":"Query culture code. N = unstimulated, D = stimulated.",
         "query_measured_CD25":"Measured normalised CD25 for the illustrated query.",
         "query_transferred_CD25":"Mean of all selected reference-cell CD25 values, assigned to that query.",
         "reference_id":"Reference cell barcode. Join to barcode in A C measured cells for input PCs.",
         "reference_donor":"Study donor of the reference cell. The two illustrated queries come from donor 40.",
-        "reference_arm":"Culture of the reference cell. N = vehicle, D = stimulated.",
+        "reference_arm":"Culture of the reference cell. N = unstimulated, D = stimulated.",
         "reference_measured_CD25":"Normalised surface CD25 measured on the reference cell.",
         "distance_rank":"1-based within-query distance rank, with barcode breaking distance ties.",
         "fitted_distance":"Euclidean distance from this query to its reference in the 50-dimensional full scMACA coordinates.",
@@ -427,8 +427,8 @@ def definitions5():
         "fraction":"Exclusively same-culture queries / all queries in the donor and culture, on a 0–1 scale.",
         "percent":"100 × fraction, the value plotted for each donor.",
         "mean_percent":"Arithmetic mean of donor percentages, ten donors weighted equally.",
-        "induction_observed":"Measured stimulated mean minus measured vehicle mean CD25 for the donor.",
-        "induction_predicted":"Predicted stimulated mean minus predicted vehicle mean CD25 for the donor.",
+        "induction_observed":"Measured stimulated mean minus measured unstimulated mean CD25 for the donor.",
+        "induction_predicted":"Predicted stimulated mean minus predicted unstimulated mean CD25 for the donor.",
         "bias":"Predicted minus observed donor induction, in normalised CD25 units.",
         "response_MAE":"Absolute value of predicted minus observed induction for a single donor.",
         "mean_absolute_donor_induction_error":"Arithmetic mean of the ten absolute donor induction errors, in normalised CD25 units.",
@@ -441,7 +441,7 @@ def definitions5():
         "higher_donors":"Number of donors with higher absolute error under the multiple-partner rule.",
         "ties":"Number with an absolute paired difference ≤1e-12.",
     }
-    for code,label in (("N","vehicle"),("D","stimulated")):
+    for code,label in (("N","unstimulated"),("D","stimulated")):
         d["cells_"+code]=f"Count of retained cells in this donor's {label} culture."
         for stem,role in (("measured","Measured"),("observed","Measured"),("predicted","Predicted")):
             d[stem+"_"+code]=f"{role} mean normalised surface CD25 for the donor's {label} culture."

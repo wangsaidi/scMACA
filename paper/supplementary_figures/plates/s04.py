@@ -57,7 +57,7 @@ def build(fig):
     ax.set(yticks=y, yticklabels=donors, ylim=(9.6,-.6), xlim=(0,3.5),xticks=[0,1,2,3])
     ax.set_xlabel("Mean surface CD25 (normalised ADT)",fontsize=6.7)
     ax.set_ylabel("Vallet donor",fontsize=6.7)
-    key(ax,[("o",TEAL,TEAL,"Vehicle"),("^",RUST,RUST,"48 h anti-CD3/CD28")],
+    key(ax,[("o",TEAL,TEAL,"Unstimulated"),("^",RUST,RUST,"Stimulated (48 h)")],
         loc="lower left",bbox_to_anchor=(0,1.025),ncol=2)
     cm=LinearSegmentedColormap.from_list("protein_bias",[BLUE,"#ffffff",RUST])
     bias=np.column_stack([v.pivot(index="donor",columns="case",values=k).loc[donors,case]
@@ -67,7 +67,7 @@ def build(fig):
     im=ax.imshow(bias,aspect="auto",interpolation="nearest",cmap=cm,vmin=-1.7,vmax=1.7)
     for split in [2.5,5.5,8.5]:
         ax.axvline(split,color="white",lw=2)
-    ax.set(yticks=y,yticklabels=donors,xticks=range(12),xticklabels=["V","S","Δ"]*4)
+    ax.set(yticks=y,yticklabels=donors,xticks=range(12),xticklabels=["U","S","Δ"]*4)
     ax.tick_params(axis="both",labelsize=6.2,length=0,pad=2)
     for sp in ax.spines.values():sp.set_visible(False)
     for idx,case in enumerate(CASES):
@@ -75,7 +75,7 @@ def build(fig):
     cb=fig.colorbar(im,cax=fig.add_axes([.60,.591,.167,.009]),orientation="horizontal",ticks=[-1.7,0,1.7])
     cb.ax.tick_params(labelsize=6,length=2,pad=1);cb.outline.set_visible(False)
     fig.text(.782,.595,"Predicted − measured CD25",va="center",fontsize=6.4,color=INK)
-    fig.text(.553,.565,"V, vehicle    S, stimulated    Δ, induction (S − V)",fontsize=6.2,color=INK)
+    fig.text(.553,.565,"U, unstimulated    S, stimulated    Δ, induction (S − U)",fontsize=6.2,color=INK)
     fig.text(.553,.548,"Gene mean / SD     G, pooled cells    C, donor–culture capture",fontsize=6.2,color=INK)
     panel(fig,.027,.510,"c","Protein transfer to one Lawlor naïve CD4 T cell")
     panel(fig,.478,.510,"d","Refinement effects across Lawlor donors")
