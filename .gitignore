@@ -35,3 +35,5 @@ Thumbs.db
 /paper/tables/inputs/
 /paper/**/data/
 !/paper/revision/input_hashes.json
+!/paper/final_layout/reference.json
+/paper/final_layout/metadata/

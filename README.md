@@ -12,7 +12,7 @@ From the root of an extracted copy or Git checkout, create a virtual environment
 python -m venv .venv
 ```
 
-After activation, use the first command for scMACA alone or the second for both scMACA and the paper workflows.
+After activation, use the first command for scMACA alone or the second for scMACA and the original plot and table builders. The final layout uses a separate environment.
 
 ```shell
 python -m pip install .
@@ -45,6 +45,17 @@ python verify_release.py
 ```
 
 To reproduce the study outputs, use the matching local analysis package in a separate directory. Keep the saved data and manuscript text outside this checkout. The package includes its own checksums and instructions.
+
+## Final publication layout
+
+The [layout scripts](paper/final_layout/README.md) reproduce the spacing and captions of Figures 2–6 and Supplementary Figures 1–7. Figure 1 is maintained separately in Visio. The ten source files for this step are part of the local reproduction package and are not included in the public repository.
+
+With the matching files under `release_assets/final_layout/`, use a separate environment for the final layout. Do not combine its PyMuPDF version with the original plot builders.
+
+```shell
+python -m pip install -r paper/final_layout/requirements.txt
+python -B reproduce.py --only final-layout --out results/publication
+```
 
 ## Reproduce the matching checks
 

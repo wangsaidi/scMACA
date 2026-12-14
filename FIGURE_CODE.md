@@ -1,5 +1,7 @@
 # Python drawing code by figure and panel
 
+For the final publication files, run `python reproduce.py --only final-layout --out results/publication` with the [approved display inputs](paper/final_layout/README.md). The panel functions listed below recreate the underlying plots before final positioning and caption transfers.
+
 Main Figure 1 is a Visio schematic and is outside this Python collection. Supplementary Figure S1 is included. The links below locate the source of each of the 42 lettered panels.
 
 Run the following command from the complete local analysis package after installation. The study inputs and figure legends are stored separately from the code.
