@@ -1,10 +1,10 @@
 {
   "source_sha256": {
-    "Figure_2.pdf": "da0f9f372dd730978e1427a692a24b8a8dba10ccd14d95592ad71656f66a8e22",
-    "Figure_2.png": "797b08041c8b42da46a9cbc21ea09dc9b7a7759bb92210f5815a45ca879899c0",
+    "Figure_2.pdf": "1946e7052284b14d1c85cf66da185aab3f98c76e3024e82eda8243af50cc7642",
+    "Figure_2.png": "454730d955eb4404f3fdbbe7dced1482e8394352067cc3f911d7033fdac023e9",
     "Figure_3.pdf": "a4283efd1beb89795e956f32c98428932ac273ea208b60540c107d1da83195d2",
-    "Figure_4.pdf": "4a2c8b55d51dbe5339dc2a7dee878a1a4a5c1cfdb7baef2c304e60a9b9f45774",
-    "Figure_4.png": "d346ccc0d9b2858f650f767dad8d491c94a97dabb5944c3057f4a1c80bad7ba1",
+    "Figure_4.pdf": "533be40686953a924f7ce6151a58e5e107845ff903d2283bbbbe186f9fd53e43",
+    "Figure_4.png": "fd04e39fb1d7b0e8136ad6e6898af5d32c741ed3cdbe401da58c5234b96b458f",
     "Figure_5.pdf": "9563aef8210a409c045d61740e6a6a6ef4c9ae7af9a445374c066730002c8803",
     "Figure_5.png": "f957d75f275c0c3c5baf3b1978eabde89277bbd73032392b7a9284e46159a68f",
     "Figure_6.pdf": "44c86af50171f61b096bfedaec4b45e0eb13c5f8d9553a890dd58d2325ec4cb1",
@@ -12,22 +12,22 @@
     "Supplementary_Figures.pdf": "5bf794ca1ee198052977a1353f5f91baa74c9d50245270ac06e5a2637cafc474"
   },
   "png_sha256": {
-    "Figure_2.png": "a8dc1a49e42714b9827632468527713818bcedf25e4d6f22e2754b490a77538d",
+    "Figure_2.png": "d0c706a0aca31c8c4eeacc433f7a03e2a30a2e41faea3e2ead911e0523b2fcb2",
     "Figure_3.png": "7f58aef5cbaa972a187d1444d55d9698ff2447bec5d625a2ab6cf5d984cc23c7",
-    "Figure_4.png": "4b02e1a169991f5426be1e48012568752ff56c3b582675cca5ff8c08a8e96599",
+    "Figure_4.png": "9f9e5541becb9fd7787ecefc08d849486b022e1d0dc045a7a04cfc4ef77f1fdb",
     "Figure_5.png": "4e054766f69c684cd0824a1ebddab008528494e2b0fc9f1cfa9d3c3e10cc751c",
     "Figure_6.png": "3a7f57f55625863de644d7f375f3d3b9c6a277f0085399a1ffe0b17865fbacfd"
   },
   "render_dpi": 300,
   "render_sha256": {
     "Figure_2.pdf": [
-      "85dde708e8474d2f300b15fa42d95ecedfbd2468190533740165fef0f4da0db8"
+      "c454ef043c91845869cd5dcd183d598d5c92dc33fe09f395b2d1a1a0137d5533"
     ],
     "Figure_3.pdf": [
       "f75c9cc5a7152601f64aa60b19580bcb582660eb37692a78b64a27897e5f9a1f"
     ],
     "Figure_4.pdf": [
-      "f734fe71db644010b06f7642b22c79aae887b8799da87c54e5c5eaf21309e159"
+      "543a557103ff244d7f6e0e5f2efaab13a2c7f95bc7400954d8740063d9fd5cd4"
     ],
     "Figure_5.pdf": [
       "23589e6a7082ad2ef21edb31b7ae7cf1254351ef6947beba35133a29c4ed4b02"

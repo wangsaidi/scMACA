@@ -37,7 +37,12 @@ def butterfly(data,out=None):
         for j,name in enumerate(NAMES):
             center=44.3+j*17.96
             if e==0:
-                mm_label(fig,center,11.7,name,5.9,ha="center",bold=j==0)
+                # At 0.77 scale this gives 6 pt in print. Set leading explicitly
+                # to keep descenders inside the header in the final layout.
+                lines=name.split("\n")
+                for row,line in enumerate(lines):
+                    ypos=11.5+(row-(len(lines)-1)/2)*2.18
+                    mm_label(fig,center,ypos,line,7.8,ha="center",bold=j==0)
             ax.plot([center-half_width,center+half_width],[y,y],c="#D3DEDC",lw=.65,zorder=1)
             for edge in [center-half_width,center+half_width]:
                 ax.plot([edge,edge],[y-.38,y+.38],c="#BDCACA",lw=.43,zorder=1)

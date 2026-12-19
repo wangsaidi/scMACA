@@ -42,7 +42,7 @@ def build(out):
         t(2.5,2.85,'a',8.5,bold=True)
         t(8.4,2.85,'One 293T metatype matches two groups in the mixture',7,bold=True)
         a.plot([82.3,82.3],[6.5,46.2],lw=.45,c=RULE)
-        t(85.4,8.2,'Reference metatype N0 and its two matched groups',6.65,bold=True)
+        t(85.4,8.2,'Mixture groups matched to 293T metatype N0',6.65,bold=True)
         a.scatter([157.8],[8.2],s=10,c=TEAL,linewidth=0)
         t(159.7,8.2,'Matched cells',5.65,SUB)
         for i,r in enumerate(rows):
@@ -56,7 +56,7 @@ def build(out):
             pc.set(xlim=(-22.5,24),ylim=(-16.5,30),aspect='equal');pc.axis('off')
             pc.scatter(xy[~m,0],xy[~m,1],s=.64,c='#C7CED1',alpha=.65,edgecolors='none')
             pc.scatter(xy[m,0],xy[m,1],s=.99,c=TEAL,alpha=.73,edgecolors='none')
-            t(c,33.8,f'{lab:,}/{n:,} labelled 293T',5.7,SUB,'center')
+            t(c,33.8,f'{lab:,}/{n:,} 293T by expression',5.7,SUB,'center')
             t(c,37.7,f'{snv[0]:,}/{n:,} SNV-assigned 293T',6.15,TEAL,'center',True)
             l=c-16.2
             for v,co in zip(snv,COLOURS):

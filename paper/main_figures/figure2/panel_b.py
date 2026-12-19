@@ -114,7 +114,7 @@ def draw(fig,rect):
         box(143.5+j*26/96,15.85,26/96+(.13 if j<95 else 0),1.1,CMAP((j+.5)/96))
     for pos,lab in [(0,'0'),(.5,'0.5'),(1,'1')]:
         x=143.5+26*pos
-        line(x,16.95,x,17.5,MUTE,.4);text(x,19.35,lab,5.35,MUTE,ha='center')
+        line(x,16.95,x,17.5,MUTE,.4);text(x,19.35,lab,6.0,MUTE,ha='center')
     line(2.7,26,177.3,26)
     text(3,28.5,'SNV identity → neighbour majority',6.4,b=True)
     text(130.0,28.5,'Band width ∝ cell count',5.5,MUTE,ha='right')
@@ -149,8 +149,8 @@ def draw(fig,rect):
                 end=dest[d]+factor*sum(v[gg][kk] for gg,kk in ro[:ro.index((g,k))])
                 ribbon(l,r,start,end,v[g][k]*factor,(DARK,LIGHT,ERROR)[k][g])
         if m=='harmony' and v[1][1]==4:
-            text(x,source[1]-1.53,'4 split',5.05,MUTE,ha='center')
-            line(x+3.35,source[1]-1.25,x+4.3,source[1]-.1,MUTE,.35)
+            text(x,source[1]-1.53,'4 non-unanimous',6.0,MUTE,ha='center')
+            line(x+6.9,source[1]-.64,x+6.3,source[1]-.05,MUTE,.4)
         for g,y in [(0,50.45),(1,53.75)]:
             wrong=v[g][2]
             text(x,y,f'{wrong:,}',5.8,DARK[g] if wrong else MUTE,b=bool(wrong),ha='center')

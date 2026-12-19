@@ -39,7 +39,7 @@ def sheet(height_mm, *, seeds="seed 1"):
     label(2.2,2.35,"Within-donor retrieval",8.35,weight="bold")
     label(177.8,2.35,f"10 donors  ·  {seeds}",6.6,"right",c=MUTED)
     label(2.2,6.15,"693 B-lineage nuclei  ·  5,049 paired nuclei",6.4,c=MUTED)
-    label(177.8,6.15,"scMACA accepted zero cross-assay links at both seeds.",6.3,"right",c=MUTED)
+    label(177.8,6.15,"scMACA kept no cross-assay metatype links at either seed.",6.3,"right",c=MUTED)
     fig.add_artist(Line2D([.012,.988],[1-8.35/height_mm]*2,transform=fig.transFigure,color=LIGHT,lw=.55))
     return fig
 

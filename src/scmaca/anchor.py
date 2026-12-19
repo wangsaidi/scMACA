@@ -3,8 +3,8 @@ anchor.py  (scMACA_v5 integration core)
 =======================================
 Two integration modes selected via config.INTEGRATE_MODE:
 
-  "centroid"      -- centroid alignment only (v5 default)
-  "centroid_mnn"  -- centroid alignment plus MNN cell-level refinement
+  "centroid"      -- centroid alignment only
+  "centroid_mnn"  -- centroid alignment plus MNN cell-level refinement (default)
 
 Centroid alignment: place all cells in a shared coordinate system (per-batch
 gene z-score -> joint PCA), compute per-meta-type anchors from confident cells,

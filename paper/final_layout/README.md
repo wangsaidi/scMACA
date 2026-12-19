@@ -21,7 +21,9 @@ For the plots and measurements underlying the frozen plates, see [main figures](
 
 ## Reading the panels
 
-Figure 2b shows six maps on the same display axes. It scores neighbourhoods in each workflow's own space and compares the two PCA baselines separately. The two simulations in Figure 2c have different cell counts and endpoints. The Figure 3a matrices use shared query types and all opposite-assay reference types. The rank axes in Figure 4b and Supplementary Figure 3d run from RNA to ATAC horizontally and from ATAC to RNA vertically. Figure 5d retains the same donor weights under both reference rules. Figure 6a uses one colour scale centred on zero for both signs.
+In Figure 2a, expression labels and genotype calls describe the same experiment. The mixture groups highlighted on the right both match N0 in the pure 293T library. Figure 2b uses common display axes but scores neighbours in each method's own space. Input PCs and uncorrected global PCA are separate baselines. In Figure 2c, the six maps use the same simulator positions. The distance correlations use fitted coordinates and batch-free expected expression. The opposing-shift comparison uses Harmony as the zero reference.
+
+The Figure 3a matrices use shared query types and all opposite-assay reference types. In Figure 4, each method selects neighbours in its own space for display on shared input PCs. Figure 4b and Supplementary Figure 3d use RNA query ranks on the horizontal axis and ATAC query ranks on the vertical axis. The main grids show raw counts in bins that widen after rank 15. Recall curves and reciprocal recall weight donors equally. The supplementary grids show donor-weighted percentages. Figure 5d retains the same donor weights under both reference rules. Figure 6a uses one colour scale centred on zero for both signs.
 
 ## Supplementary captions
 

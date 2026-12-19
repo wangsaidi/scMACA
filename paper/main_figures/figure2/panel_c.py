@@ -30,7 +30,7 @@ def draw(fig,rect,source=None):
         a.patch.set_alpha(0);a.spines[['top','right']].set_visible(False)
         for k in ('left','bottom'):
             a.spines[k].set_color(AX);a.spines[k].set_linewidth(.42)
-        a.tick_params(length=1.2,width=.42,colors=SUB,labelsize=5.05,pad=.9)
+        a.tick_params(length=1.2,width=.42,colors=SUB,labelsize=6.0,pad=.9)
     folder=Path(source or HERE/'c_data')
     audit=json.loads((folder/'source_check.json').read_text(encoding='utf8'))
     assert audit['methods']==METHODS
@@ -60,7 +60,7 @@ def draw(fig,rect,source=None):
                     shading='flat',edgecolors='face',linewidth=.04,cmap=ramp,norm=norm)
     grad.axis('off')
     for xx,s in [(25.4,'−0.8'),(30.25,'0'),(35.1,'0.8')]:
-        tx(xx,19.62,s,5.05,SUB,ha='center')
+        tx(xx,19.62,s,6.0,SUB,ha='center')
     xv=(cells.z1.min()-.11,cells.z1.max()+.11); yv=(cells.z2.min()-.11,cells.z2.max()+.11)
     assert cells.cell_rho.abs().max()<=.8
     for x,m in zip(centres,METHODS):
