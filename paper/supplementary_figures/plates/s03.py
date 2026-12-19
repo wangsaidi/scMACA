@@ -18,7 +18,7 @@ TRACK = {
     'gut':'Gut', 'Immune_human__counts9':'Immune (9 batches)', 'Human_Mouse_Lung__strict13219':'Lung',
     'Human_Mouse':'Human–mouse',
 }
-METHODS = ['scMACA full','Global PCA','Batch mean','Harmony','fastMNN','ClusterMNN','Scanorama']
+METHODS = ['scMACA full','Global PCA','Batch mean','Harmony','Scanorama','fastMNN','ClusterMNN']
 
 
 def membership_ribbons(axis,counts,colours):
@@ -83,8 +83,9 @@ def build(fig):
         label(x,y,'●',7,color=col);label(x+3,y,f'{cat} ({(g.largest_component_membership==cat).sum()})',6.0)
     graph=pd.read_csv(DATA/'s03_graph.csv')
     label(73,27,'Full minus centroid scMACA',7.5,weight='bold')
-    label(73,31,'Same cells at both seeds',6.3,color=MUTED)
+    label(73,31,'* Archived input with incomplete provenance',6.3,color=MUTED)
     order=list(TRACK.values()); endpoints=['silhouette_label_scaled','graph_connectivity']
+    display={'Lung':'Human–mouse lung','Human–mouse':'Human–mouse pancreas*'}
     for i,field in enumerate(endpoints):
         a=ax(103+i*40,37,28,31);clean(a)
         a.spines['left'].set_visible(False);a.tick_params(axis='y',length=0)
@@ -95,7 +96,7 @@ def build(fig):
             a.plot(pair,[yy,yy],c='#849497',lw=.8)
             for val,m,fc in zip(pair,['o','D'],[TEAL,'white']):
                 a.plot(val,yy,m,mec=TEAL,mfc=fc,ms=3,mew=.65,clip_on=False)
-        a.set_yticks(range(len(order)),order[::-1] if not i else ['']*len(order))
+        a.set_yticks(range(len(order)),[display.get(s,s) for s in order[::-1]] if not i else ['']*len(order))
         a.set_ylim(-.6,len(order)-.4)
         a.set_xlim((-.0015,.022) if i==0 else (-.405,.02))
         a.set_xticks([0,.01,.02] if i==0 else [-.4,-.2,0])
@@ -107,6 +108,7 @@ def build(fig):
     label(7,91,'Unpaired blood  ·  same 193 cells in each row',6.7,color=MUTED)
     blood=pd.read_csv(DATA/'s03_DC.csv')
     blood=blood.sort_values(['scMACA full','archive_index'])
+    assert len(blood)==193 and np.array_equal(blood['scMACA full'],blood['scMACA centroid'])
     vals=blood[METHODS].T.to_numpy()
     assert np.all((vals>=.20)&(vals<=.80))
     a=ax(28,99,48,34)
@@ -114,13 +116,13 @@ def build(fig):
     a.pcolormesh(xx,yy,vals,cmap=CHANGE,vmin=.2,vmax=.8,shading='flat',rasterized=False)
     a.hlines(yy[1:-1],xx[0],xx[-1],color='white',lw=.55)
     a.set(xlim=(xx[0],xx[-1]),ylim=(yy[-1],yy[0]),xticks=[0,96,192],xticklabels=['1','97','193'])
-    a.set_yticks(range(7),['scMACA (both)' if m=='scMACA full' else m for m in METHODS])
+    a.set_yticks(range(len(METHODS)),['scMACA' if m=='scMACA full' else m for m in METHODS])
     a.tick_params(axis='y',length=0,pad=2,labelsize=6.1);a.tick_params(axis='x',length=2,labelsize=6.1,pad=1)
     a.spines[:].set_visible(False);a.set_xlabel('Cell rank by scMACA silhouette',fontsize=6.5,labelpad=1)
     totals=(vals<.5).sum(axis=1)
     for j,count in enumerate(totals):
         a.text(1.15,j,str(count),va='center',ha='center',transform=a.get_yaxis_transform(),
-               fontsize=6.4,weight='bold' if j==0 or j==6 else 'normal')
+               fontsize=6.4,weight='bold' if METHODS[j] in ('scMACA full','Scanorama') else 'normal')
     label(83,96,'Cells <0.5',6.2,ha='center')
     label(7,145,'Scaled silhouette',6.2)
     cb=ax(30,144,35,1.5);cb.imshow(np.linspace(0,1,101)[None,:],aspect='auto',cmap=CHANGE,extent=(.2,.8,0,1))
@@ -139,17 +141,18 @@ def build(fig):
                       marker='h',s=7.3,edgecolors='none')
             a.set_xlim(-15,29);a.set_ylim(-18,24);a.set_aspect('equal')
             a.set_xticks([]);a.set_yticks([]);a.spines[:].set_visible(False)
-            if not j:a.set_title(title,fontsize=6.7,weight='bold',pad=2)
+            if not j:a.set_title(f'{title} (n = {rows.n_nuclei.sum():,})',fontsize=6.4,weight='bold',pad=2)
         y=105+j*21
         label(154,y,'scMACA' if not j else 'scMACA −',6.15,weight='bold')
-        label(154,y+3.7,'recall (%)' if not j else 'Seurat (pp)',6.1)
+        label(154,y+3.7,'recall (%)' if not j else 'Seurat CCA (pp)',6.1)
         cb=ax(154,y+6,20,1.6);cb.imshow(np.linspace(0,1,101)[None,:],aspect='auto',cmap=cmap,extent=(low,high,0,1))
         cb.set_yticks([]);cb.set_xticks([low,high] if not j else [low,0,high])
         cb.tick_params(length=0,labelsize=6,pad=1);cb.spines[:].set_visible(False)
     label(96,145,'Input PC1 →    PC2 ↑',6.2,color=MUTED)
+    label(128,145,'Bins with ≥3 nuclei',6.2,color=MUTED)
     rule(152)
 
-    panel(5,157,'d','Reciprocal partner ranks across ten marrow donors')
+    panel(5,157,'d','Reciprocal partner ranks in 5,049 marrow nuclei from ten donors')
     grid=pd.read_csv(DATA/'s03_joint.csv')
     bands=['1–15','16–50','51+']
     donor=pd.read_csv(DATA/'s03_donor_recall.csv').pivot(index='donor',columns='method',values='percent')
@@ -166,7 +169,7 @@ def build(fig):
         a.tick_params(length=0,pad=1,labelsize=6);a.spines[:].set_visible(False)
         a.set_title(title,fontsize=7,weight='bold',pad=2)
     label(40,195,'RNA → ATAC rank',6.6,ha='center')
-    label(40,200,'Donor-weighted nuclei (%)',6.1,ha='center',color=MUTED)
+    label(40,200,'Nuclei (%) · equal donor weights',6.1,ha='center',color=MUTED)
     fig.text(2/180,1-178/208,'ATAC → RNA rank',fontsize=6.6,va='center',rotation=90)
     label(91,164,'Top 15 in both directions',6.8,ha='center',weight='bold')
     a=ax(78,169,29,20);clean(a)

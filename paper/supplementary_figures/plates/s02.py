@@ -47,9 +47,9 @@ def build(fig):
     external=pd.read_csv(DATA/'s02_c_scoring_width.csv')
     structs=pd.read_csv(DATA/'s02_d_structure.csv')
     states=pd.read_csv(DATA/'s02_d_state.csv')
-    head(fig,.902,'a','Sensitivity to the initial cluster-count rule')
+    head(fig,.902,'a','Lower and upper bounds versus the original cluster-count rule')
     cols=['initial_K_differs','final_partition_differs','distance_rank_disagreement']
-    labels=['Initial count changed','Final grouping changed','Distance-rank disagreement']
+    labels=['Initial count changed','Final grouping changed','Within-batch rank change']
     count_map=colors.LinearSegmentedColormap.from_list('counts',['#f5f7f5','#8ec2b6','#11675f'])
     distance_map=colors.LinearSegmentedColormap.from_list('rank_changes',['#f8f6f3','#d7aa80','#98512d'])
     for j,(col,label) in enumerate(zip(cols,labels)):
@@ -77,14 +77,14 @@ def build(fig):
                 for off,rule in enumerate(['Lower','Upper']):
                     ax.text(-.035,row_index*2+off,rule,transform=ax.get_yaxis_transform(),ha='right',va='center',fontsize=6.0,color=GREY)
         fig.text(LEFT[j]+.085,.717,'Simulated input',ha='center',fontsize=6.0,color=GREY)
-    for x,cmap,lo,hi,unit in [(.246,count_map,'0','6','changed batch–seed pairs'),(.734,distance_map,'0','0.2','1 − ρ')]:
+    for x,cmap,lo,hi,unit in [(.246,count_map,'0','6','changed batch–seed pairs'),(.734,distance_map,'0','0.2','1 − ρ vs original rule')]:
         strip=fig.add_axes([x,.869,.084,.006]);strip.imshow(np.linspace(0,1,64)[None,:],aspect='auto',cmap=cmap);strip.axis('off')
         fig.text(x-.005,.872,lo,va='center',ha='right',fontsize=6,color=GREY)
         fig.text(x+.089,.872,hi+'  '+unit,va='center',fontsize=6,color=GREY)
     midrule(fig,.685)
-    head(fig,.660,'b','Within-state fidelity under four coordinate interventions')
+    head(fig,.660,'b','Within-state distance fidelity')
     contrast=['savedPC_centering_vs_PCA','savedPC_Harmony_vs_PCA','full_vs_centroid_mode','one_to_one_vs_threshold']
-    row_names=['Centring − input PCA','Harmony − input PCA','Full − centroid scMACA','One-to-one − threshold']
+    row_names=['Centring − global PCA','Harmony − global PCA','Full − centroid scMACA','One-to-one − threshold']
     for j,(fam,name) in enumerate(zip(SCENARIOS,NAMES)):
         ax=axes(fig,LEFT[j],.511,WIDTH,.104)
         ax.axvline(0,color=EDGE,lw=.55)
@@ -99,7 +99,7 @@ def build(fig):
         ax.set_title(name,loc='left',fontsize=7,weight='bold',pad=3)
     fig.text(.596,.473,'Within-state distance correlation, first minus second',ha='center',fontsize=6.7)
     midrule(fig,.457)
-    head(fig,.431,'c','Full scMACA against external workflows at two scoring widths')
+    head(fig,.431,'c','Full scMACA versus fastMNN and ClusterMNN at two scoring widths')
     legend(fig,.402,[('o','white',BLUE,'Common · paired'),('s',ORANGE,ORANGE,'Native · paired'),
                      ('^','white',ORANGE,'Native only')])
     methods=['r_fastmnn','r_fastmnn_auto','clustermnn_shared_fixed012_nodes','clustermnn_native_nn_graph']
@@ -150,8 +150,8 @@ def build(fig):
                 ax.plot(vals,[y,y],lw=.4,color=EDGE)
                 ax.plot(vals[0],y,'o',ms=2.25,mfc=TEAL,mec=TEAL,mew=.4)
                 ax.plot(vals[1],y,'D',ms=2.4,mfc='white',mec=BLUE,mew=.48)
-        ax.set(xlim=(-9.5,36),xticks=[0,15,30],ylim=(-.52,3.50),yticks=[3,2,1,0],yticklabels=display[i])
+        ax.set(xlim=(-9.5,36),xticks=[-5,0,15,30],ylim=(-.52,3.50),yticks=[3,2,1,0],yticklabels=display[i])
         ax.tick_params(axis='y',pad=2.3,labelsize=6.0)
         ax.set_title(title,fontsize=6.85,weight='bold',pad=3)
     legend(fig,.162,[('o',TEAL,TEAL,'Seed 1'),('D','white',BLUE,'Seed 18')],fontsize=6.0)
-    fig.text(.515,.024,'Native − common scoring width, noise-by-input-width contrast (thousandths)',ha='center',fontsize=6.4,color=GREY)
+    fig.text(.515,.024,'Noise-by-input-width contrast, native − common scoring (thousandths)',ha='center',fontsize=6.4,color=GREY)

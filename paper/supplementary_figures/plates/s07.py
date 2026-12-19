@@ -59,7 +59,7 @@ def build(fig):
             xpos=fig.transFigure.inverted().transform(ax.transData.transform((k,0)))[0]
             fig.text(xpos,.693,f"{mean:.4f}",ha="center",va="center",fontsize=6.4,weight="bold",color=INK)
         ax.set_yticks([0,.02,.04,.06])
-        if i==0:ax.set_ylabel("Mean absolute error",fontsize=6.8)
+        if i==0:ax.set_ylabel("Mean absolute error\n(log1p ADT)",fontsize=6.6)
         else:ax.tick_params(axis="y",labelleft=False)
 
     heading(fig,.649,"b","Reference preference across 125 antibodies and five donors")
@@ -102,10 +102,10 @@ def build(fig):
             ax.scatter(vals,r+np.linspace(-.13,.13,5),s=6.3,facecolor="#83a9ad" if seed==1 else "white",edgecolor="#526f76",lw=.43,zorder=3)
             ax.scatter(vals.mean(),r,s=9.0,marker="D",color=INK,edgecolor="white",lw=.3,zorder=4)
         for y in [3.5,7.5]: ax.axhline(y,color=LINE,lw=.6)
-        ax.set(ylim=(11.5,-.5),xlim=(-8,28),yticks=[]);ax.set_xticks([0,20])
+        ax.set(ylim=(11.5,-.5),xlim=(-8,28),yticks=[]);ax.set_xticks([-5,0,10,20])
         ax.set_title(title,fontsize=6.7,weight="bold",pad=4);ax.spines["left"].set_visible(False)
     fig.text(.82,.399,"Donor error contrast (×1,000)",fontsize=6.1,ha="center")
-    fig.text(.20,.376,"Each predictor has two rows, seed 1 above seed 18.",fontsize=6.2,color=GRAY)
+    fig.text(.20,.376,"In b and c, seed 1 is above seed 18 for each model.",fontsize=6.2,color=GRAY)
     key(fig,.73,.384,[("Five-donor mean",INK,"D",False)])
 
     heading(fig,.333,"c","Influence of omitting the same donor from each contrast")
@@ -124,6 +124,9 @@ def build(fig):
         reverse=(alt>0).ne(full>0,axis=0)
         assert np.max(np.abs(delta.to_numpy()))<6
         assert int(reverse.sum().sum())==[18,0][j]
+        for seed in (1,18):
+            subset=reverse.loc[[(CONTRASTS[2],model,seed) for model in MODELS]]
+            assert subset.size==20 and int(subset.to_numpy().sum())==[9,0][j]
         ax=fig.add_axes([.197+j*.399,.118,.354,.129])
         im=ax.pcolormesh(np.arange(11)-.5,np.arange(13)-.5,delta,cmap=code,vmin=-6,vmax=6,linewidth=0)
         ax.invert_yaxis()
@@ -134,7 +137,7 @@ def build(fig):
         ax.spines[:].set_visible(False)
         ax.set_xticks(range(10),[str(i+1) for i in range(5)]*2);ax.tick_params(length=0,pad=2,labelsize=6.2);ax.set_yticks([])
         ax.text(.25,1.055,"Omit recipient",ha="center",fontsize=6.4,transform=ax.transAxes)
-        ax.text(.75,1.055,"Omit all donor pairs",ha="center",fontsize=6.4,transform=ax.transAxes)
+        ax.text(.75,1.055,"Omit both roles",ha="center",fontsize=6.4,transform=ax.transAxes)
         fig.text(.374+j*.399,.294,title,ha="center",fontsize=7.15,weight="bold")
         if not j:
             for i,ct in enumerate(NAMES):

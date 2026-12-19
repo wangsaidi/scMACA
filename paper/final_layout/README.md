@@ -34,3 +34,10 @@ Figure 6a uses one colour scale centred on zero for both signs. Panels a and b c
 ## Supplementary captions
 
 The caption step keeps the existing 9 pt embedded Arial text and 11.7 pt leading. It balances interword spacing and starts each final line at the left margin. It preserves the bold title and panel letters. The code checks each word and font weight, measures both margins and compares the panel region with the approved layout at 300 dpi. The verification record is in metadata/supplement/verification.json under the output directory. The input supplement in release_assets is the unmodified source for the layout process.
+
+## Supplementary reading notes
+
+- S1c lets each matching rule determine its batch order. S2b uses 50 uncorrected global PCs for the centring and Harmony controls, and fixes batch order for the matching contrast.
+- S3c plots occupied bins with at least three nuclei. S3d uses all eligible nuclei and weights donors equally. S4a and S4b follow the donor order in Figure 5a. S4d shows changes in both the paired error and the gap under reassignment.
+- S5a and S5b encode reference error minus matched RNA error. S5c compares selection rules for 30-neighbour transfer and the training mean.
+- S6b and S6c use rule B and retain the original ten-iteration cap for Harmony. In S6c only the first two source fields require multiplication by 1,000. S6d subtracts the fixed RNA error. S7c removes a donor from scoring as recipient alone or in either role. These diagnostics do not modify fitted scMACA coordinates.

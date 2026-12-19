@@ -9,7 +9,7 @@ import argparse, collections, hashlib, json, re
 from pathlib import Path
 import pymupdf as fitz
 
-DIGEST='5bf794ca1ee198052977a1353f5f91baa74c9d50245270ac06e5a2637cafc474'
+DIGEST='ae9c7bf5bea2a7cd16af1f589480a30452a50645c51e281b95901c3fb7ce28df'
 S=1.4
 CAPS=[730,790,782,789,776,786,775]
 CAP_OFFSET=[62,16,45,44,46,44,40]
@@ -188,8 +188,8 @@ def apply(page,n):
         4:{247:[(-7,0),(0,0)],248:[(0,0),(7,0)],249:[(7,0),(14,0)]},
         5:{67:[(-13,0),(-3,0)],68:[(-13,0),(-3,0)],145:[(3,0),(13,0)],146:[(3,0),(13,0)],
            828:[(0,13),(0,20)],830:[(0,13),(0,20)]},
-        7:{**{i:[(-17,16),(-6,16)] for i in range(2190,2196)},
-           **{i:[(6,16),(17,16)] for i in range(2338,2344)}}}.get(n,{})
+        7:{**{i:[(-17,16),(-6,16)] for i in range(2203,2209)},
+           **{i:[(6,16),(17,16)] for i in range(2351,2357)}}}.get(n,{})
     assert set(edges)<=white
     data=page.read_contents()
     assert len(page.get_contents())==1

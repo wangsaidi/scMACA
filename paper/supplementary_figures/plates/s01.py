@@ -41,7 +41,7 @@ def build(fig):
     ranks=pd.read_csv(DATA/'s01_d_partner_ranks.csv')
     rare=pd.read_csv(DATA/'s01_d_all_queries.csv')
     heading(fig,.047,.902,'a','Cross-library metatype links')
-    heading(fig,.545,.902,'b','Neighbour agreement with the query genotype')
+    heading(fig,.545,.902,'b','Genotype agreement among 15 neighbours')
     for i,seed in enumerate([1,18]):
         sub=edges.loc[edges.seed.eq(seed)]
         tile=sub.pivot(index='node_j',columns='node_i',values='threshold')
@@ -82,7 +82,7 @@ def build(fig):
                         Line2D([],[],marker='D',ls='',ms=3,color=TEAL,label='Also one-to-one')],
                loc='center',bbox_to_anchor=(.285,.610),fontsize=6.1,ncol=2,frameon=False,
                handlelength=1.1,columnspacing=1.2,handletextpad=.35)
-    ax=fig.add_axes([.699,.704,.231,.115])
+    ax=fig.add_axes([.699,.713,.231,.124])
     axis_style(ax)
     for j,(group,seed) in enumerate([('293T',1),('293T',18),('Jurkat',1),('Jurkat',18)]):
         subset=score.query('line==@group and seed==@seed').set_index('arm')
@@ -101,7 +101,7 @@ def build(fig):
     ax.grid(axis='x',color='#e5ebeb',lw=.45)
     for y,t in [(4.00,'293T · 1,540 cells'),(1.77,'Jurkat · 1,694 cells')]:
         ax.text(-.52,y,t,va='center',weight='bold',fontsize=6.7,transform=ax.get_yaxis_transform())
-    ax.set_xlabel('Neighbours matching the query genotype (%)',fontsize=6.6)
+    ax.set_xlabel('Genotype-matched neighbour positions (%)',fontsize=6.6)
     fig.legend(handles=[Line2D([],[],marker='o',ls='',mfc='white',mec=MUTED,ms=4,label='Input PCs'),
                         Line2D([],[],marker='D',ls='',mfc='#b9dcd5',mec=TEAL,ms=4,label='Both rules (100%)')],
                loc='center',bbox_to_anchor=(.759,.645),fontsize=6.2,ncol=2,frameon=False,
@@ -109,10 +109,10 @@ def build(fig):
     input_matches=traced.loc[traced.arm.eq('no_link'),'reference_line'].eq('293T').sum()
     aligned=traced.loc[traced.arm.ne('no_link')].groupby('arm').reference_line.apply(lambda group: group.eq('293T').sum())
     assert input_matches==14 and (aligned==15).all()
-    fig.text(.759,.610,'N13 cell in c    14/15 on input PCs  →  15/15 with either rule',
+    fig.text(.759,.610,'N13 query in c    14/15 before alignment  →  15/15 after',
              ha='center',fontsize=6.25,color=INK)
     line(fig,.585)
-    heading(fig,.047,.558,'c','Reference-cell identities across the two matched outputs')
+    heading(fig,.047,.558,'c','Shared references across matching rules')
     trace_ax=fig.add_axes([.084,.374,.169,.117])
     order=traced.query("arm!='no_link'").pivot(index='reference_id',columns='arm',values='rank')
     shared=order.dropna()
@@ -130,8 +130,8 @@ def build(fig):
                  xticks=[0,1],xticklabels=['Threshold','One-to-one'])
     trace_ax.spines[:].set_visible(False);trace_ax.tick_params(length=0,labelsize=6.15,pad=1)
     trace_ax.set_ylabel('Neighbour rank',fontsize=6.3,labelpad=1)
-    trace_ax.set_title('One N13 cell · seed 1',weight='bold',fontsize=7,loc='left',pad=4)
-    fig.text(.168,.335,'9 of 15 reference IDs shared',ha='center',fontsize=6.1,color=TEAL)
+    trace_ax.set_title('N13 query · seed 1',weight='bold',fontsize=7,loc='left',pad=4)
+    fig.text(.168,.335,'9 of 15 IDs shared',ha='center',fontsize=6.1,color=TEAL)
     for j,(group,n) in enumerate([('293T',1540),('Jurkat',1694)]):
         ax=fig.add_axes([.346+.321*j,.374,.276,.117]); axis_style(ax)
         for seed,dx,color,hatch in [(1,-.19,TEAL,''),(18,.19,'white','//')]:
@@ -146,13 +146,13 @@ def build(fig):
             medians.append(int(np.median(np.repeat(ss.shared_reference_ids.to_numpy(),ss.queries.to_numpy()))))
         ax.text(.98,.96,f'Medians {medians[0]} / {medians[1]}',transform=ax.transAxes,
                 ha='right',va='top',fontsize=6.1,color=MUTED)
-        ax.set_xlabel('Shared IDs among 15 neighbours',fontsize=6.6)
+        ax.set_xlabel('Shared reference IDs (of 15)',fontsize=6.6)
         if j==0: ax.set_ylabel('Queries (%)',fontsize=6.6)
     fig.legend(handles=[Patch(fc=TEAL,ec=TEAL,label='Seed 1'),Patch(fc='white',ec=BLUE,hatch='//',label='Seed 18')],
-               loc='center right',bbox_to_anchor=(.945,.541),frameon=False,ncol=2,fontsize=6.3,
+               loc='center right',bbox_to_anchor=(.945,.558),frameon=False,ncol=2,fontsize=6.3,
                handlelength=1.15,columnspacing=.9)
     line(fig,.310)
-    heading(fig,.047,.280,'d','Distance ranks from one simulated rare-state cell to the other 19')
+    heading(fig,.047,.280,'d','Distance ranks for one simulated rare-state cell and its 19 peers')
     table=ranks.pivot(index='recipe',columns='true_rank',values='fit_rank').loc[METHODS].sort_index(axis=1)
     mat=table.to_numpy()
     ax=fig.add_axes([.173,.125,.547,.115])
@@ -182,5 +182,5 @@ def build(fig):
     strip.spines[['left','top','right']].set_visible(False);strip.spines['bottom'].set_color(EDGE)
     strip.tick_params(axis='x',labelsize=6.1,length=2,pad=1)
     strip.set_xlabel('Spearman ρ',fontsize=6.3,labelpad=2)
-    fig.text(.766,.254,'All 20 cells',fontsize=6.45,color=MUTED)
+    fig.text(.766,.254,'Per cell (n = 20)',fontsize=6.45,color=MUTED)
     fig.text(.944,.254,'Focal ρ',fontsize=6.45,color=TEAL,ha='right')

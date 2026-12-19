@@ -67,7 +67,7 @@ def build(fig):
         ax.set_title(f"Batch {i+1}   ·   P{1+i*4}–P{4+i*4}",fontsize=7.1,color=INK,loc="left",pad=2.5)
         if i==0: ax.set_ylabel("Within-lane contrast (C)",fontsize=6.8)
     fig.text(.36,.655,"Across-lane contrast (B)",ha="center",fontsize=6.8,color=INK)
-    fig.text(.36,.634,"Training-mean error − matched RNA error (training SD)",ha="center",fontsize=6.2,color=GRAY)
+    fig.text(.36,.634,"Training-mean error − RNA error (training SD)    Positive favours RNA",ha="center",fontsize=6.2,color=GRAY)
     # Each probe contributes once. Both batches use the same panel, with different donors.
     categories=np.select([(probes.training_minus_matched_B>0)&(probes.training_minus_matched_C>0),
                           probes.training_minus_matched_B>0,probes.training_minus_matched_C>0],[0,1,2],default=3)
@@ -92,11 +92,11 @@ def build(fig):
     ax.set_xlabel("Batch 2",fontsize=6.4,labelpad=2)
     fig.text(.844,.634,"224 matched antibody probes",ha="center",fontsize=6.2,color=GRAY)
 
-    heading(fig,.028,.593,"b","Lane mixing and protein error relative to PCA")
+    heading(fig,.028,.593,"b","Lane mixing and rule B error relative to PCA")
     key(fig,.53,.570,[handle(GRAY,"Seed 1"),handle(GRAY,"Seed 18",hollow=True)],2)
     key(fig,.12,.570,[handle(TEAL,"Lane-mean centring"),handle(ORANGE,"Harmony")],2)
-    for k,(column,xpos,label) in enumerate([("delta_mixing",.121,"Change in lane entropy (×10³)"),
-                                            ("delta_B",.561,"Change in across-lane error (training SD × 1,000)")]):
+    for k,(column,xpos,label) in enumerate([("delta_mixing",.121,"Change in lane entropy (×1,000)"),
+                                            ("delta_B",.561,"Change in B error (training SD ×1,000)")]):
         ax=axis(fig,[xpos,.369,.345,.157])
         ax.axvline(0,color="#95a6aa",ls="--",lw=.65)
         ax.axhline(3.5,color=LINE,lw=.55,ls=":")
@@ -113,20 +113,22 @@ def build(fig):
         ax.set_yticks(range(8), [f"P{i}" for i in range(1,9)])
         ax.spines["left"].set_visible(False); ax.tick_params(axis="y",length=0)
 
-    heading(fig,.028,.287,"c","Donor omission in batch 2")
+    heading(fig,.028,.287,"c","Donor omission in batch 2 (rule B)")
     heading(fig,.492,.287,"d","Held-out CD25/CD69 by donor")
     ax=axis(fig,[.125,.112,.330,.139])
     ax.axvline(0,color=LINE,lw=.8)
     columns=[("full_pool",GRAY,"o"),("reduced_pool",TEAL,"s"),("refit",ORANGE,"^")]
     for row,rec in pool.query("batch=='Batch2' and rule=='B'").iterrows():
         y=int(rec.omitted[1:])-5 + (-.155 if rec.seed==1 else .155)
+        # The refit and scoring_only fields already use the displayed ×1,000 scale.
+        assert np.isclose(rec.full_pool*1000, rec.scoring_only)
         vals=[rec.full_pool*1000,rec.reduced_pool*1000,rec.refit]
         ax.plot([min(vals),max(vals)],[y,y],color=LINE,lw=.65,zorder=1)
         for value,(_,color,marker) in zip(vals,columns):
             ax.scatter(value,y,marker=marker,s=13,facecolor=color if rec.seed==1 else "white",edgecolor=color,linewidth=.65,zorder=3)
-    ax.set_yticks(range(4),["P5","P6","P7","P8"]); ax.set(ylim=(3.55,-.55), xlabel="Harmony − PCA error (training SD × 1,000)")
+    ax.set_yticks(range(4),["P5","P6","P7","P8"]); ax.set(ylim=(3.55,-.55), xlabel="Harmony − PCA error (training SD ×1,000)")
     ax.xaxis.label.set_size(6.6);ax.spines["left"].set_visible(False);ax.tick_params(axis="y",length=0)
-    key(fig,.08,.272,[handle(GRAY,"Score only"),handle(TEAL,"Protein pool","s"),handle(ORANGE,"Full refit","^")],3)
+    key(fig,.075,.279,[handle(GRAY,"Scoring only"),handle(TEAL,"Scoring + pool","s"),handle(ORANGE,"Full refit","^")],3)
     # Separate a discovery disagreement and the measured held-out error on the same donor.
     hold=hold.sort_values("donor")
     codemap=LinearSegmentedColormap.from_list("error_shift",["#087f80","#f6f6f2","#aa4d25"])
@@ -147,7 +149,8 @@ def build(fig):
     for i,r in enumerate(hold.itertuples()):
         ax.text(.5,i,f"{r.disagreements}/{r.splits}",ha="center",va="center",fontsize=6.0,color=INK)
     ax.text(.5,8,f"{hold.disagreements.sum()}/{hold.splits.sum()}",ha="center",va="center",fontsize=6.0,weight="bold",color=INK)
-    fig.text(.700,.073,"Predictor selected by B or C, or training mean",ha="center",fontsize=6.05,color=GRAY)
+    fig.text(.700,.073,"Selection by B or C, or fixed training mean",ha="center",fontsize=6.05,color=GRAY)
     cb=fig.colorbar(im,cax=fig.add_axes([.543,.042,.148,.008]),orientation="horizontal",ticks=[-.08,0,.08])
     cb.outline.set_visible(False);cb.ax.tick_params(length=2,pad=1,labelsize=6.0)
-    fig.text(.706,.046,"Error − fixed RNA error (training SD)",fontsize=6.05,va="center",color=INK)
+    fig.text(.716,.046,"Error − fixed RNA error (training SD)",fontsize=6.05,va="center",color=INK)
+    fig.text(.716,.028,"Negative favours the column predictor",fontsize=6.05,va="center",color=GRAY)

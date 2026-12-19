@@ -45,11 +45,17 @@ def build(fig):
     refs=pd.read_csv(DATA/"s04_reference_cells.csv")
     g=pd.read_csv(DATA/"s04_lawlor_donors.csv")
     data=pd.read_csv(DATA/"s04_lawlor_methods.csv")
-    donors=sorted(v.donor.unique())
+    # Match Fig. 5a in both panels. The measurements are shared across PC choices.
+    assert v.groupby("donor")[["measured_N","measured_D","measured_induction"]].nunique().eq(1).all().all()
+    assert np.allclose(v.measured_induction,v.measured_D-v.measured_N)
+    assert np.allclose(v.vehicle_bias,v.predicted_N-v.measured_N)
+    assert np.allclose(v.stimulated_bias,v.predicted_D-v.measured_D)
+    assert np.allclose(v.signed_bias,v.stimulated_bias-v.vehicle_bias)
+    vv=v.query("case=='GG'").sort_values(["measured_induction","donor"]).set_index("donor")
+    donors=vv.index
     panel(fig,.027,.907,"a","Measured CD25 in paired cultures")
     panel(fig,.467,.907,"b","Culture and induction bias from RNA PCs")
     ax=axis(fig,[.102,.64,.302,.213])
-    vv=v.query("case=='GG'").set_index("donor").loc[donors]
     y=np.arange(10)
     ax.hlines(y,vv.measured_N,vv.measured_D,color="#bdcaca",lw=.85)
     for col,c,marker in [("measured_N",TEAL,"o"),("measured_D",RUST,"^")]:
@@ -75,6 +81,7 @@ def build(fig):
     cb=fig.colorbar(im,cax=fig.add_axes([.60,.591,.167,.009]),orientation="horizontal",ticks=[-1.7,0,1.7])
     cb.ax.tick_params(labelsize=6,length=2,pad=1);cb.outline.set_visible(False)
     fig.text(.782,.595,"Predicted − measured CD25",va="center",fontsize=6.4,color=INK)
+    fig.text(.102,.565,"Donors ordered by increasing CD25 induction",fontsize=6.2,color=INK)
     fig.text(.553,.565,"U, unstimulated    S, stimulated    Δ, induction (S − U)",fontsize=6.2,color=INK)
     fig.text(.553,.548,"Gene mean / SD     G, pooled cells    C, donor–culture capture",fontsize=6.2,color=INK)
     panel(fig,.027,.510,"c","Protein transfer to one Lawlor naïve CD4 T cell")
@@ -88,9 +95,12 @@ def build(fig):
     full_box.set_ylabel("CD69 (normalised ADT)",fontsize=6.3)
     full_box.add_patch(Rectangle((1,2.65),.87,1.03,fill=False,ec="#5f7175",lw=.7,ls="--"))
     full_box.set_title("Neighbour proteins",fontsize=6.7,weight="bold",pad=3)
-    ax=axis(fig,[.278,.308,.134,.142])
+    ax=axis(fig,[.2755,.308,.139,.142])
     p=np.array([[q[f"{mode}_CD25"], q[f"{mode}_CD69"]] for mode in ["measured","centroid","full"]])
-    handles=[("*",INK,INK,"Measured"),("s",RUST,"white","Centroid"),("o",TEAL,TEAL,"Full")]
+    handles=[("*",INK,INK,"Query"),("s",RUST,RUST,"Centroid"),("o",TEAL,TEAL,"Full")]
+    for i,mode in enumerate(("centroid","full"),1):
+        neighbours=refs[refs.membership.isin([mode+"_only","shared"])]
+        assert len(neighbours)==30 and np.allclose(neighbours[["CD25","CD69"]].mean(),p[i])
     for i,(marker,c,fc,label) in enumerate(handles):
         if i: ax.plot(p[[0,i],0],p[[0,i],1],color=c,lw=1.05,zorder=2)
         ax.scatter(*p[i],marker=marker,color=fc,edgecolors=c,s=42 if i==0 else 24,lw=.9,zorder=3)
@@ -102,11 +112,13 @@ def build(fig):
         mid=(p[i]+p[0])/2
         ax.annotate(f"{np.linalg.norm(p[i]-p[0]):.3f}",xy=mid,xytext=offset,
                     textcoords="offset points",fontsize=6.3,color=[RUST,TEAL][i-1],ha="center")
-    fig.legend(handles=[Line2D([],[],ls="",marker=mk,ms=3.4,mec=clr,mfc=fc,label=term)
-                        for mk,clr,fc,term in [("s",RUST,"none","Centroid"),("o",TEAL,"none","Full"),
-                                               ("D",INK,INK,"Shared"),("*",INK,INK,"Measured")]],
-               loc="center left",bbox_to_anchor=(.048,.257),ncols=4,frameon=False,
-               fontsize=6,handlelength=.8,handletextpad=.22,columnspacing=.68)
+    ref_key=[("s",RUST,"none","Centroid"),("o",TEAL,"none","Full"),("D",INK,INK,"Shared")]
+    for centre,specs in [(.138,ref_key),(.351,handles)]:
+        fig.legend(handles=[Line2D([],[],ls="",marker=mk,ms=4 if mk=="*" else 3.4,mec=clr,mfc=fc,label=term)
+                            for mk,clr,fc,term in specs],
+                   loc="center",bbox_to_anchor=(centre,.257),ncols=3,frameon=False,
+                   fontsize=6,handlelength=.8,handletextpad=.25,columnspacing=.65)
+    assert np.allclose(g.gap,g.reassigned-g.matched)
     for j,(measure,title) in enumerate([("matched","Paired error"),("gap","Pairing gap")]):
         ax=axis(fig,[.555+j*.216,.295,.170,.153])
         tbl=g.pivot(index="donor",columns=["mode","seed"],values=measure)
@@ -126,7 +138,7 @@ def build(fig):
         else:
             ax.set_ylabel("Lawlor donor",fontsize=6.5)
             ax.get_yticklabels()[6].set_weight("bold")
-    fig.text(.555,.480,"Full − centroid (normalised ADT)",fontsize=6.4,color=INK)
+    fig.text(.555,.480,"Both plots show full − centroid (normalised ADT)",fontsize=6.4,color=INK)
     fig.legend(handles=[Line2D([],[],ls="none",marker=m,mfc=fc,mec=INK,ms=3.5,label=f"Seed {s}")
                        for s,m,fc in [(1,"o",INK),(18,"D","white")]],loc="center right",
                bbox_to_anchor=(.95,.269),ncols=2,frameon=False,fontsize=6.1,handlelength=.8,handletextpad=.3,columnspacing=1)
@@ -142,7 +154,7 @@ def build(fig):
     ax.set(xlim=(-.5,10.5),ylim=(.78,.96),yticks=[.80,.85,.90,.95],xticks=range(11),xticklabels=LABELS)
     ax.tick_params(axis="x",labelsize=6.0)
     ax.set_ylabel("Mean joint error\n(normalised ADT)",fontsize=6.5)
-    fig.text(.96,.223,"Lower error indicates closer protein agreement",va="center",ha="right",fontsize=6.3,color=INK)
+    fig.text(.96,.223,"Lower is better",va="center",ha="right",fontsize=6.3,color=INK)
     key(ax,[("o",INK,INK,"Seed 1"),("D",INK,"white","Seed 18")],loc="upper left",ncol=2,bbox_to_anchor=(.20,1.0))
     counts=pd.read_csv(DATA/"s04_cell_outcomes.csv")
     strip=fig.add_axes([.24,.032,.718,.021])

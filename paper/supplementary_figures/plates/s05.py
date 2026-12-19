@@ -41,13 +41,15 @@ def build(fig):
     d=pd.read_csv(DATA/"s05_donor_contrasts.csv")
     p=pd.read_csv(DATA/"s05_probe_scores.csv")
     t=pd.read_csv(DATA/"s05_heldout_donors.csv")
-    panel(fig,.907,"a","CD25 and CD69 response errors by donor and reference")
+    panel(fig,.907,"a","Differences in CD25 and CD69 response errors by donor")
+    assert np.allclose(d.training_minus_matched,d.training-d.own)
+    assert np.allclose(d.exchanged_minus_matched,d.swapped-d.own)
     cols=[(model,pop) for model in ["knn","sclinear"] for pop in ["all","fixed_T_mix"]]
     cm=LinearSegmentedColormap.from_list("matched_advantage",[RUST,"#fbfbf7",TEAL])
     vmax=.30
     norm=AsinhNorm(linear_width=.027,vmin=-vmax,vmax=vmax)
-    for i,(value,label) in enumerate([("training_minus_matched","Training mean − matched RNA"),
-                                      ("exchanged_minus_matched","Exchanged RNA − matched RNA")]):
+    for i,(value,label) in enumerate([("training_minus_matched","Training-mean error − matched RNA error"),
+                                      ("exchanged_minus_matched","Exchanged RNA error − matched RNA error")]):
         ax=fig.add_axes([.115+i*.446,.651,.334,.185])
         vals=d.query("definition=='C'").pivot(index="target",columns=["method","population"],values=value).loc[:,cols]
         means=d.groupby(["definition","method","population"])[value].mean().unstack(["method","population"]).loc[["B","C"],cols]
@@ -83,7 +85,7 @@ def build(fig):
     for stim,model in groups:
         rows=p[(p.setting==stim)&(p.method==model)].set_index("protein").loc[proteins]
         matrices.append(rows[["training_minus_matched_B","training_minus_matched_C"]].to_numpy().T)
-    ax=fig.add_axes([.201,.355,.697,.150])
+    ax=fig.add_axes([.195,.364,.712,.141])
     mat=np.vstack(matrices)
     assert np.max(abs(mat)) <= vmax
     ax.imshow(mat,cmap=cm,norm=norm,aspect="auto",interpolation="nearest")
@@ -100,9 +102,11 @@ def build(fig):
     ax.axvline(1.5,color="white",lw=1)
     ax.set(yticks=range(8),yticklabels=["B","C"]*4,xticks=np.arange(len(proteins)),xticklabels=proteins)
     ax.tick_params(length=0,labelsize=6,pad=1.5)
+    ax.tick_params(axis="x",pad=3.5)
     for lbl in ax.get_xticklabels():
-        lbl.set_rotation(67)
+        lbl.set_rotation(84)
         lbl.set_ha("right")
+        lbl.set_va("center")
         lbl.set_rotation_mode("anchor")
         if lbl.get_text() in ("CD25","CD69"):
             lbl.set_weight("bold")
@@ -110,8 +114,8 @@ def build(fig):
     for y,stim in [(1.5,"Anti-CD3/\nCD28"),(5.5,"LPS")]:
         ax.text(-.183,y,stim,transform=ax.get_yaxis_transform(),ha="right",va="center",
                 fontsize=6.5,weight="bold",color=INK)
-    fig.text(.201,.519,"Training-mean error − matched RNA error",fontsize=6.5,color=INK)
-    fig.text(.922,.522,"Switches\n(of 39)",va="center",ha="center",fontsize=6.1,color=INK)
+    fig.text(.195,.519,"Training-mean error − matched RNA error",fontsize=6.5,color=INK)
+    fig.text(.932,.522,"Switches\n(of 39)",va="center",ha="center",fontsize=6.1,color=INK)
     fig.legend(handles=[Rectangle((0,0),1,1,facecolor="white",edgecolor=INK,lw=.8,
                                   label="Preference switches between B and C")],
                loc="center right",bbox_to_anchor=(.885,.524),frameon=False,fontsize=6.1,
@@ -134,7 +138,7 @@ def build(fig):
         else:ax.set_ylabel("Held-out error\n(normalised ADT)",fontsize=6.5)
     for x,s in [(.343,"Anti-CD3/CD28"),(.747,"LPS")]:
         fig.text(x,.239,s,ha="center",fontsize=7.2,weight="bold",color=INK)
-    fig.text(.526,.045,"Predictor  ·  selected by rule B or C, fixed matched RNA, or fixed training mean",
+    fig.text(.526,.045,"B and C select between RNA (30-NN) and Mean (training mean)",
              ha="center",fontsize=6.5,color=INK)
     fig.legend(handles=[Line2D([],[],ls="none",marker="o",ms=3,mfc="white",mec="#79929a",label="Donor"),
                         Line2D([],[],ls="none",marker="D",ms=3,color=TEAL,label="Equal-donor mean")],
