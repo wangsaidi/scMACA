@@ -2,21 +2,21 @@
   "source_sha256": {
     "Figure_2.pdf": "1946e7052284b14d1c85cf66da185aab3f98c76e3024e82eda8243af50cc7642",
     "Figure_2.png": "454730d955eb4404f3fdbbe7dced1482e8394352067cc3f911d7033fdac023e9",
-    "Figure_3.pdf": "a4283efd1beb89795e956f32c98428932ac273ea208b60540c107d1da83195d2",
+    "Figure_3.pdf": "68aa69473770195702e2ee8122dd36a51fbc0142b025e5b4b818e362b22f22b6",
     "Figure_4.pdf": "533be40686953a924f7ce6151a58e5e107845ff903d2283bbbbe186f9fd53e43",
     "Figure_4.png": "fd04e39fb1d7b0e8136ad6e6898af5d32c741ed3cdbe401da58c5234b96b458f",
-    "Figure_5.pdf": "9563aef8210a409c045d61740e6a6a6ef4c9ae7af9a445374c066730002c8803",
-    "Figure_5.png": "f957d75f275c0c3c5baf3b1978eabde89277bbd73032392b7a9284e46159a68f",
-    "Figure_6.pdf": "44c86af50171f61b096bfedaec4b45e0eb13c5f8d9553a890dd58d2325ec4cb1",
-    "Figure_6.png": "7fe200edd555e4c039df8ec27df89c7e85f8a154baa46cd76b0a088a96497d50",
+    "Figure_5.pdf": "58752e1f79e1007cc37272fd6efa4e578cac9d181842461e45ec65605b5417a5",
+    "Figure_5.png": "b6e33e55a2fbbd4a9156d4e41ff41e819f5889f7a01afd106a20ebdb0ed19700",
+    "Figure_6.pdf": "70d8d185e97f2bf13bdaec125debce963088e94f49e0f42504fd40f2ae5dd5b6",
+    "Figure_6.png": "7006f0d8477466c05a508b4cac52b65728f1d0dd30b180bc1da6aa6ee43de394",
     "Supplementary_Figures.pdf": "5bf794ca1ee198052977a1353f5f91baa74c9d50245270ac06e5a2637cafc474"
   },
   "png_sha256": {
     "Figure_2.png": "d0c706a0aca31c8c4eeacc433f7a03e2a30a2e41faea3e2ead911e0523b2fcb2",
-    "Figure_3.png": "7f58aef5cbaa972a187d1444d55d9698ff2447bec5d625a2ab6cf5d984cc23c7",
+    "Figure_3.png": "77536e56667472fdabd195c6fc7af4cec401b3ca0d3b1dc7324c37b807454ed5",
     "Figure_4.png": "9f9e5541becb9fd7787ecefc08d849486b022e1d0dc045a7a04cfc4ef77f1fdb",
-    "Figure_5.png": "4e054766f69c684cd0824a1ebddab008528494e2b0fc9f1cfa9d3c3e10cc751c",
-    "Figure_6.png": "3a7f57f55625863de644d7f375f3d3b9c6a277f0085399a1ffe0b17865fbacfd"
+    "Figure_5.png": "d9dfae63d241b052176491cb2db857d0246d3523cd4518d30f5a77457744e971",
+    "Figure_6.png": "fb30abb17df9eda39f1ffae7894df1401ed3a96dd53b131efa2f8276ce25d0e4"
   },
   "render_dpi": 300,
   "render_sha256": {
@@ -24,16 +24,16 @@
       "c454ef043c91845869cd5dcd183d598d5c92dc33fe09f395b2d1a1a0137d5533"
     ],
     "Figure_3.pdf": [
-      "f75c9cc5a7152601f64aa60b19580bcb582660eb37692a78b64a27897e5f9a1f"
+      "9dbbb95b5f7636ead288cf5d9c27abdc94da78d041af9febef8847174419b1a1"
     ],
     "Figure_4.pdf": [
       "543a557103ff244d7f6e0e5f2efaab13a2c7f95bc7400954d8740063d9fd5cd4"
     ],
     "Figure_5.pdf": [
-      "23589e6a7082ad2ef21edb31b7ae7cf1254351ef6947beba35133a29c4ed4b02"
+      "c14b9ef9afc833181985d161c72dff8cf3180c3c728f89b0ec859433094334ae"
     ],
     "Figure_6.pdf": [
-      "ee9b8f7105c1af00e41e91e07d050e3327753a8980bd41a969f1e40484edfc8a"
+      "e9aa308fb29ce913bc086e7765a934125add4c43994501a8cfd88075eb6886f1"
     ],
     "scMACA_Supplementary_Figures.pdf": [
       "a0ff1db5dc4e341e87f6dedcd6a3077ed4aab4fc0b508ae4c3360caf69554df1",

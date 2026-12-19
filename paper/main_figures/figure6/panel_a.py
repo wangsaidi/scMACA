@@ -58,7 +58,7 @@ def draw_a():
             a.scatter(xs[idx],ys[idx],s=21,marker=markers[j],color=colours[j],
                       edgecolor="white",lw=.38,zorder=4)
         a.set(xlim=axis_bounds,ylim=axis_bounds,xticks=[-.08,0,.10],yticks=[-.08,0,.10])
-        a.tick_params(labelleft=True, labelsize=5.45, pad=1.15)
+        a.tick_params(labelleft=True, labelsize=5.8, pad=1.15)
         if k==0: a.set_ylabel("Seed 18",fontsize=6.2,labelpad=1.2)
         # The colours and glyphs refer to the same two populations as the header.
         for j,dx in [(0,-7),(1,2)]:
@@ -87,7 +87,7 @@ def draw_a():
     pts=a.scatter(*coords.T,c=shift,s=3.4,marker=markers[1],cmap=cmap,norm=norm,
                   edgecolor="#5A6666",lw=.10)
     a.set(xlim=xlim,ylim=ylim,aspect="equal",xticks=[-15,0,10],yticks=[-5,5,15])
-    a.tick_params(pad=1.1,length=1.35,labelsize=5.4)
+    a.tick_params(pad=1.1,length=1.35,labelsize=5.8)
     a.set_ylabel("PC2",fontsize=5.8,labelpad=.55)
     label(fig,157.5,41.1,"Input PC1",6.05,ha="center")
     label(fig,157.5,45.0,"Mixing shift · 9-source − 10-source",6.0,ha="center")
@@ -96,6 +96,6 @@ def draw_a():
                      ticks=[norm.vmin,0,norm.vmax])
     bar.set_ticklabels([f"−{abs(norm.vmin):.2f}","0",f"+{norm.vmax:.2f}"])
     bar.outline.set_visible(False)
-    bar.ax.tick_params(labelsize=5.55,pad=1.0,length=1.4)
-    label(fig,156.8,55.5,"Restriction shift = 0 in retained DCs",5.8,ha="center",color=MUTED)
+    bar.ax.tick_params(labelsize=5.8,pad=1.0,length=1.4)
+    label(fig,156.8,55.5,"Same fit, same scores for retained DCs",5.8,ha="center",color=MUTED)
     return fig

@@ -59,7 +59,7 @@ def draw_a():
         ax.tick_params(axis="y", labelleft=True, left=True)
         ax.tick_params(axis="x", bottom=True, labelbottom=row == 1)
     text_at(fig, 2.4, 28.1, "Cells per bin (%)", rotation=90, ha="center")
-    text_at(fig, 90, 50.7, "Normalized surface CD25", ha="center")
+    text_at(fig, 90, 50.7, "Normalised surface CD25", ha="center")
     text_at(fig, 177.5, 50.7, "Δ  stimulated − unstimulated mean", ha="right", color=MUTED, size=6)
     return fig
 

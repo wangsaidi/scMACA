@@ -21,7 +21,8 @@ def draw_b():
 
     label(fig, 11, 10.8, "Plasma cells by recorded source", 7.1, weight="bold")
     label(fig, 65, 10.8, "Harmony − input PCA · seed 1", 6.1, color=MUTED)
-    bounds = (-.035, .035, -.09, .09)
+    # Pad the same seed-1 window in the four boxes and inset to show whole markers.
+    bounds = (-.0375, .0375, -.095, .095)
     side = 26.0
     for j, source in enumerate(SOURCES):
         left = 11.5+j*31.5
@@ -38,7 +39,7 @@ def draw_b():
                               fill=False, ec=INK, lw=.6, ls=(0,(2.4,1.4)), zorder=5))
         a.set(xlim=(-LIM,LIM), ylim=(-LIM,LIM), xticks=[-.3,0,.3], yticks=[-.3,0,.3],
               aspect="equal")
-        a.tick_params(labelsize=5.65, length=1.65, pad=1)
+        a.tick_params(labelsize=5.8, length=1.65, pad=1)
         a.tick_params(axis="y", labelleft=True, left=True)
         label(fig, left+side/2, 15.1, f"{SLAB[j]} ({take.sum()})", 6.45, ha="center", weight="bold")
     label(fig, 2.0, 30.9, "Nine-source fit", 6.25, ha="center", rotation=90)
@@ -49,6 +50,7 @@ def draw_b():
     zoom = ax(fig, centre-14.8, 17.9, 29.6, side)
     switch = q!=r
     near = (x>=bounds[0]) & (x<=bounds[1]) & (y>=bounds[2]) & (y<=bounds[3])
+    assert np.array_equal(near, (np.abs(x)<=.035) & (np.abs(y)<=.09))
     assert switch.sum()==3 and (near[switch]).all()
     assert ((u[switch]>=bounds[0]) & (u[switch]<=bounds[1]) &
             (v[switch]>=bounds[2]) & (v[switch]<=bounds[3])).all()
@@ -60,8 +62,8 @@ def draw_b():
         zoom.scatter(x[i],y[i],marker="o",s=13,c=QCOL[q[i]], edgecolor=INK,linewidth=.45,zorder=5)
         zoom.scatter(u[i],v[i],marker="o",s=13,facecolor="white",edgecolor=QCOL[r[i]],linewidth=.9,zorder=5)
     zoom.set(xlim=bounds[:2], ylim=bounds[2:], xticks=[-.03,0,.03], yticks=[-.08,0,.08],
-             xticklabels=["−.03","0",".03"], yticklabels=["−.08","0",".08"])
-    zoom.tick_params(pad=1, length=1.4, labelsize=5.6)
+             xticklabels=["−0.03","0","0.03"], yticklabels=["−0.08","0","0.08"])
+    zoom.tick_params(pad=1, length=1.4, labelsize=5.8)
     label(fig, centre, 15.1, f"{switch.sum()} cells change quadrant", 6.45, ha="center")
     label(fig, centre, 49.5, "● Seed 1    ○ Seed 18", 6.1, ha="center")
     upper_left = q == 0

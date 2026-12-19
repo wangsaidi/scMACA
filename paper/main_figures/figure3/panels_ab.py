@@ -134,7 +134,7 @@ def panel_b():
         c.text(rx,8.2,'B labels',5.25,SUB)
         c.line(rx+9.0,8.2,rx+11.1,8.2,GREEN,.85); c.text(rx+11.7,8.2,f'{nb[0]}/15',5.5,GREEN,True)
         c.line(rx+19.1,8.2,rx+21.45,8.2,BROWN,.85,'--'); c.text(rx+22.1,8.2,f'{nb[1]}/15',5.5,BROWN,True)
-        c.text(pcctr,13.7,'Input PC1 × PC2',5.4,SUB,ha='center')
+        c.text(pcctr,13.7,'Global PC1 × PC2',5.4,SUB,ha='center')
         pc=c.axes(pcctr-16.,16.45,32.,20.7);pc.axis('off');pc.set(xlim=(-41,27),ylim=(-12,32),aspect='equal')
         hh,xe,ye=np.histogram2d(xy[bg,0],xy[bg,1],bins=(36,25),range=((-41,27),(-12,32)))
         pc.contour((xe[:-1]+xe[1:])/2,(ye[:-1]+ye[1:])/2,hh.T,levels=[1,6,22,56],colors=['#CBD6CF'],linewidths=.45)
@@ -144,7 +144,7 @@ def panel_b():
         if q==1:
             assert np.all(p[alls]>=94)
             ax.add_patch(Rectangle((94,94),6,6,ec='#703655',fc='none',lw=.85,zorder=12,clip_on=False))
-            zz=162.0;c.text(zz,13.1,'94–100 zoom',5.4,'#703655',True,'center')
+            zz=162.0;c.text(zz,13.1,'RNA references, 94–100',5.4,'#703655',True,'center')
             protein(c,p,t,bg,sets,zz-10.9,15.9,21.8,19.2,94,show_labels=False)
     c.line(3,43.,177.5,43.)
     for x,s,lab in [(4.2,'o','Full only'),(24.2,'^','Batch only'),(49.,'D','Both'),(76.8,'s','Query')]:

@@ -300,25 +300,25 @@ def figure5(out):
     r.sheet("A culture means",csummary,"Paired cultures of each donor, panel a mean guides and donor order.","donor + arm")
     r.sheet("A histogram bins",hist,"Surface CD25 distribution within each donor and culture, including empty bins.","donor + arm + bin_lower")
     r.sheet("A C measured cells",cells,"Measured cells in a and the shared PC display behind both planes in c.","barcode")
-    r.sheet("B preprocessing",prep,"Plotted induction estimates for all four settings. The bias pair in the figure uses GG and CC.","seed + donor + case + pool")
+    r.sheet("B preprocessing",prep,"Induction estimates for all four settings. For GG and CC, equal culture biases give an exact induction estimate.","seed + donor + case + pool")
     r.sheet("C traced neighbours",trace,"The actual references for each of the two donor-40 query cells, seed 1.","query_id + reference_id")
-    r.sheet("C donor retrieval",purity,"Open points. Count of queries retrieving exclusively their own culture, both cultures eligible.","method + donor + query_arm")
+    r.sheet("C donor retrieval",purity,"Open points show the percentage of queries whose neighbours all share the query culture. Both cultures were eligible.","method + donor + query_arm")
     r.sheet("C equal donor means",purity_mean,"Filled points. Unweighted mean of the ten donor percentages.","method + query_arm")
     r.sheet("D donor induction",native,"Donor-level endpoints. Left plots use both cultures, seed 1, centroid and full scMACA.","seed + method + pool + donor")
     r.sheet("D cohort error",cohort,"Right plots. Mean absolute induction error with ten equal donor weights.","seed + method + pool")
     validation=ROOT/"figure5/matching/report"
     for name in ("donor_pairs.csv","paired_contrasts.csv","cohort.csv"):
         file=validation/name
-        r.source(file,"Separate fixed-input matching-rule experiment cited in the Figure 5d legend.")
+        r.source(file,"Fixed-input comparison of matching rules in Section 3.4 and Supplementary Table S8.")
         r.member("caption_matching/"+name,file.read_bytes(),len(pd.read_csv(file)),
-                 "Donor-paired CD25 induction comparison for the final sentence of the legend.")
+                 "Paired donor estimates for the matching comparison in Section 3.4 and Supplementary Table S8.")
     checkpoint=pd.read_csv(validation/"paired_contrasts.csv").query("comparator == 'one_to_one'")
     rates=pd.read_csv(validation/"donor_pairs.csv")
     md=rates.groupby(["pool","seed"]).threshold_minus_one_to_one.mean()
     check_equal(md,checkpoint.set_index(["pool","seed"]).threshold_minus_comparator.reindex(md.index))
     selected=checkpoint[["pool","seed","donors","threshold_minus_comparator","ci_low","ci_high","lower_donors","higher_donors","ties"]].rename(
         columns={"threshold_minus_comparator":"multiple_minus_one_to_one"})
-    r.sheet("D legend matching",selected,"Fixed-input matching control cited in the legend. The primary estimand allows both reference cultures.","pool + seed")
+    r.sheet("D legend matching",selected,"Fixed-input matching control in Section 3.4 and Supplementary Table S8. The primary comparison uses both cultures.","pool + seed")
     study=validation.parent
     measurements=[]
     for seed in (1,18):
@@ -621,12 +621,12 @@ def figure6(out):
         ("Panels a and b","scIB Figshare v8 supplied processed X for all ten sources and layers/counts for the nine UMI sources. Both seeds repeated each fit on the same cells."),
         ("A, B and C","A = full ten-source fit, all 33,506 cells. B = the same fit restricted to 32,484 shared cells. C = nine-source UMI refit on the 32,484 shared cells. Scores use each fit's own 50-PC baseline."),
         ("Batch mixing","Within each annotation, score = 1 − |batch silhouette|. The contrast is Harmony minus the corresponding input-PC score. In the right-hand DC map the change is C minus B, on ten-source coordinates."),
-        ("Paired plasma cells","129 plasma cells in four recorded sources. Each seed has 59 negative-ten/positive-nine cells; 58 IDs are shared across seeds. The three cells changing quadrant supply both endpoints in the inset."),
+        ("Paired plasma cells","129 plasma cells in four recorded sources. Each seed has 59 negative-ten/positive-nine cells; 58 IDs are shared across seeds. The inset links three cells that change quadrant. Grey points mark stable quadrants at seed 1."),
         ("Panel c","Archived scMACA coordinates and rescoring of the same 2,000 queries per dataset. Separate archives from a and b. Historical fitting settings are unknown. All 30 neighbours were selected within the matched sample."),
         ("Four archives","data2 = simulation; ATAC_RNA = RNA–ATAC; TI_real = mouse gastrulation; Human_Mouse_Lung = archived human–mouse lung. Input and gene-homology provenance for lung are incomplete."),
         ("Coordinate transform","Archived 50-dimensional coordinates were standardised and projected to ten PCs, except lung, which used standardised 2D UMAP only. Both displays use the first two archived coordinates. Historical fitting seeds are undocumented. Sampling seeds are in C archive samples."),
         ("Neighbour ID checks","All 480,000 query–protocol–rank slots were checked against archived cell IDs and labels. The four traced queries minimise squared deviation from the cohort mean pair of counts, ties by cell ID."),
-        ("Display geometry","Each traced panel uses a common local display window for both planes. The window is centred on the bounding box of the query and both rosters, with span max(1.25 × local span, 0.06 × full span) on each axis."),
+        ("Display geometry","Each traced panel uses a common local display window for both planes. For each axis, the span is max(1.25 × local span, 0.06 × full span). See paper/main_figures/figure6/panel_c.py."),
     ])
     r.definitions=definitions6()
     r.finish()
@@ -669,7 +669,7 @@ def definitions6():
         "display_2":"Second untransformed archived coordinate, including UMAP axis 2 for lung.",
         "archived_matches":"Count of neighbours with the query annotation in its 30 archived-space neighbours.",
         "rescored_matches":"Count of neighbours with the query annotation in its 30 rescored-space neighbours.",
-        "shared_neighbour_ids":"Number of identical reference IDs in the two 30-member rosters, regardless of annotation.",
+        "shared_neighbour_ids":"Number of shared neighbours in the two sets of 30, irrespective of rank or annotation.",
         "query_id":"Traced archived scMACA query ID, unique within dataset.",
         "query_annotation":"Assigned annotation for the trace query.",
         "queries":"Number of eligible, matched cells in the archived cohort.",

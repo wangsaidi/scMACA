@@ -46,8 +46,10 @@ def draw_d():
         a.axhline(errors[0,0,m].mean(), color=colour, lw=.95, alpha=.85, zorder=1)
         a.scatter(measured, errors[0,0,m], s=13, marker=marker, facecolor=colour,
                   edgecolor="white", linewidth=.36, zorder=3)
-        a.annotate("40",(measured[donor40],errors[0,0,m,donor40]),xytext=(4,3),
-                   textcoords="offset points", color=INK, size=6.0)
+        a.annotate("40",(measured[donor40],errors[0,0,m,donor40]),xytext=(7.8,8.0),
+                   textcoords="offset points", color=INK, size=6.0, ha="center",va="center",
+                   bbox=dict(boxstyle="square,pad=0.04",fc="none",ec="none"),
+                   arrowprops=dict(arrowstyle="-",color=MUTED,lw=.5,shrinkA=.3,shrinkB=2.7))
         a.set_yticklabels(["−0.5","0","+0.5"] if m==2 else [])
         if m==2:
             a.set_ylabel("Estimated − measured", fontsize=6.0, labelpad=1.1)

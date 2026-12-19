@@ -63,8 +63,8 @@ def _retrieval(fig, data, uv, culture, left):
 
 def draw_c():
     data=load()
-    fig=sheet(64,"c","Estimating CD25 from RNA neighbours in other donors",
-              "Full scMACA in donor 40 (left)   ·   Four RNA representations across all 9,737 T cells (right)")
+    fig=sheet(64,"c","Estimating CD25 from RNA neighbours in other donors")
+    label(fig,178,3.4,"Full scMACA in donor 40 (left)",6.25,ha="right")
     uv=(data.pc-data.pc.min(axis=0))/np.ptp(data.pc,axis=0)
     for arm,left in enumerate((.8,51.3)):
         _retrieval(fig,data,uv,arm,left)

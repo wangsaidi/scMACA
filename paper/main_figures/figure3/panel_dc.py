@@ -62,7 +62,7 @@ def main_distance(rows, tmp):
                        left=True, bottom=True, labelleft=(j == 0), labelbottom=(j == 0))
         c.text(x+8.1,36.1,f"{sum(b<a)}/193",5.9,True,"center",LOW if sum(b<a) else HIGH)
     c.text(49.5,40.4,"Another type is closer below the diagonal",5.7,color=LOW)
-    c.text(178,40.4,"x   Other DCs       y   Closest other type",5.7,align="right",color=SUB)
+    c.text(178,40.4,"x, mean distance to other DCs     y, lowest mean distance to another type",5.7,align="right",color=SUB)
     c.text(3,44.0,"¹ Full and centroid equal the shared input PCs.",5.65,color=SUB)
     # Draw the fixed input-PC view from the original ATAC coordinates.
     buff = io.BytesIO()

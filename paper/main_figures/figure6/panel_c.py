@@ -37,7 +37,7 @@ def draw_c():
         centre = 23 + 44.5*j
         dataset_title = "Simulation" if sample.ds == "data2" else NAMES[j]
         label(fig, centre, 10.65, dataset_title, 6.95, weight="bold", ha="center")
-        transform = "50D → 10 PCs" if sample.ds != DS[-1] else "2D UMAP · standardized only"
+        transform = "50D → 10 PCs" if sample.ds != DS[-1] else "2D UMAP · standardised only"
         label(fig, centre, 13.95, transform, 6.0, ha="center", color=MUTED)
         query_label = "Type 3" if sample.ds == "data2" and sample.labels[q] == "type3" else str(sample.labels[q])
         label(fig, centre, 17.25, query_label, 6.3, ha="center", weight="bold")
@@ -77,7 +77,7 @@ def draw_c():
             ranks.scatter(np.arange(30), np.full(30,1-k), s=4.5, marker="s", lw=0,
                           c=np.where(hits[q], TEAL, OTHER))
         old, new = sample.count[:,q]
-        label(fig, centre, 43.8, f"{old} → {new} matches   ·   {sample.ret[q]} IDs kept",
+        label(fig, centre, 43.8, f"{old} → {new} matches  ·  {sample.ret[q]} shared neighbours",
               6.05, ha="center")
 
         tile = ax(fig, centre-10.4, 54.7, 20.8, 20.8)
@@ -92,9 +92,9 @@ def draw_c():
         tile.scatter(*sample.count.mean(axis=1), s=18, fc="none", ec=OTHER, marker="D",
                      lw=.85, zorder=5)
         tile.set(xlim=(-1.4,31.4), ylim=(-1.4,31.4), xticks=[0,15,30], yticks=[0,15,30])
-        tile.tick_params(pad=1.15, length=1.7, labelsize=5.65)
+        tile.tick_params(pad=1.15, length=1.7, labelsize=5.8)
         if j == 0:
-            tile.set_ylabel("Rescored matches", fontsize=6.0, labelpad=1.3)
+            tile.set_ylabel("Rescored same-label\nneighbours (of 30)", fontsize=6.0, labelpad=1.3)
 
     label(fig, 3, 47.5, "Upper: archived   ·   Lower: rescored", 6.05)
     label(fig, 61, 47.5, "◇ query", 6.05)

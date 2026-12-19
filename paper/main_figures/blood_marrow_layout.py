@@ -146,7 +146,7 @@ def _blood_type(tile, label, y):
         if label in {"0", "94", "100"}:
             return (5.65, 0, 1.15) if y > 231 else (5.65, -1.35, -.4)
         return {
-            "B labels": (5.75, -2.4, 0), "Input PC1 × PC2": (5.95, 0, 0),
+            "B labels": (5.75, -2.4, 0), "Global PC1 × PC2": (5.95, 0, 0),
             "CD19": (6, 0, 1.3),
             "CD20": (6, -1.2, 0) if tile == 3 else (5.95, 4.4, 0),
         }.get(label)
@@ -160,13 +160,14 @@ def _blood_type(tile, label, y):
         return {
             "scMACA error": (6, 0, 1.7), "Batch-mean error": (6, -3.3, 0),
             # Place the label above its inset, clear of the diagonal.
-            "0–15 zoom": (5.35, .15, -22.65),
+            "0–15 zoom": (5.95, 1.75, -22.2),
+            "B references only": (5.65, 0, -.95), "All reference cells": (5.65, 0, -.95),
         }.get(label)
     if tile == 7:
         return {"PC1": (5.85, .5, 4.4), "PC2": (5.85, 0, -1.2)}.get(label)
     if tile == 8:  # Dendritic-cell distances
         if label in {"0.4", "1", "1.7"}:
-            return (5.65, 0, 1.4) if y > 448 else (5.65, -1.9, -.4)
+            return (6, 0, 1.4) if y > 448 else (6, -2.6, -.4)
         if label in {"scMACA¹", "Global PCA", "Batch mean", "Harmony", "Scanorama", "fastMNN", "ClusterMNN"}:
             return 5.55, 0, 0
     return None
@@ -430,7 +431,7 @@ def build(number, path, out):
             lab.heading(58.6,'b','CD19 and CD20 in B-cell queries and their neighbours')
             lab.heading(138.3,'c','Separation of dendritic cells annotated only in ATAC','Normalised mean distances · seed 1')
             lab.draw(2*MM,168.7*MM,'¹ Full and centroid equal the shared input PCs.',5.75,colour=MUTED)
-            lab.draw(181.7*MM,168.7*MM,'x, other DCs    y, closest other type    ·    Below diagonal, another type is closer',5.8,
+            lab.draw(181.7*MM,168.7*MM,'x, mean distance to other DCs    y, lowest mean distance to another type    ·    Below the diagonal, another type is closer',5.8,
                      colour=MUTED,align='right')
         else:
             lab.heading(3.4,'a','B-lineage retrieval by query assay','693 B nuclei · 10 donors')
