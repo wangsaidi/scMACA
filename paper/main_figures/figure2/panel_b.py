@@ -8,11 +8,11 @@ from matplotlib.patches import PathPatch, Rectangle
 
 HERE = Path(__file__).resolve().parent
 W, H = 180., 69.
-CENTRES = (33., 54.5, 76., 97.5, 119., 140.5, 166.)
+CENTRES = (32., 51., 70., 89., 108., 127., 147., 166.)
 KEYS = ('scmaca_original_raw_full', 'harmony', 'scanorama_NEW_main14_common_gene',
         'clustermnn_native_counts', 'r_fastmnn_native', 'seurat_cca', 'pca_global_reference')
 NAMES = ('scMACA full', 'Harmony (Py)', 'Scanorama', 'ClusterMNN', 'fastMNN', 'Seurat CCA',
-         'Uncorrected PCA')
+         'Global PCA')
 CLS = ('293T', 'Jurkat')
 TOTALS = (1540, 1694)
 INK, MUTE, GRID = '#21363C', '#506469', '#CCD8D7'
@@ -47,25 +47,40 @@ def data():
         assert focus==[92,92,92,91,73,92,92]
     return xy,maps,vals,focus
 
-def matching_summary():
+def input_control():
+    """Seed-1 votes in the same PCs used to start scMACA (before alignment)."""
     with (HERE/'data/matching_rule_genotype.csv').open(encoding='utf-8-sig',newline='') as fh:
         rows={(r['seed'],r['arm'],r['group']):r for r in csv.DictReader(fh)}
     focus=rows['1','no_link','seed1_N19_293T']
     assert int(focus['majority_correct'])==int(focus['queries'])==92
-    starting=[]
+    counts = {}
+    for g, name in enumerate(CLS):
+        d = rows['1', 'no_link', name]
+        n = int(d['queries'])
+        unanimous, correct = int(d['unanimous_correct']), int(d['majority_correct'])
+        assert n == TOTALS[g] and int(d['majority_tied']) == 0
+        counts['input_pcs', name] = unanimous, correct - unanimous, n - correct
+    all_calls = rows['1', 'no_link', 'single_line_calls']
+    total = int(all_calls['queries'])
+    assert sum(v[-1] for v in counts.values()) == total - int(all_calls['majority_correct'])
+    assert sum(v[0] for v in counts.values()) == int(all_calls['unanimous_correct'])
     for seed in ('1','18'):
         start=rows[seed,'no_link','single_line_calls']
         assert int(start['queries'])==3234 and int(start['vote_positions'])==48510
-        starting.append(100*int(start['genotype_matched_votes'])/int(start['vote_positions']))
         for arm in ('threshold','one_to_one'):
             d=rows[seed,arm,'single_line_calls']
             assert int(d['genotype_matched_votes'])==int(d['vote_positions'])==48510
-    return starting
+    return counts, int(focus['majority_correct'])
 
 def draw(fig,rect):
     """Draw with matched six-method columns; rect is in figure fractions."""
     xfig,yfig,wfig,hfig=rect
     xy,maps,vals,focus=data()
+    before, n19 = input_control()
+    vals.update(before)
+    order = KEYS[:6] + ('input_pcs', KEYS[-1])
+    focus.insert(6, n19)
+    errors = [sum(vals[m,g][2] for g in CLS) for m in order[-2:]]
     ax=fig.add_axes(rect); ax.set(xlim=(0,W),ylim=(H,0));ax.axis('off')
     def text(x,y,s,fs=5.65,col=INK,b=False,ha='left'):
         return ax.text(x,y,s,va='center',ha=ha,fontsize=fs,color=col,weight='bold' if b else 'normal')
@@ -81,6 +96,9 @@ def draw(fig,rect):
         ax.add_patch(PathPatch(MPath(p,[1,4,4,4,2,4,4,4,79]),fc=c,lw=0))
     text(2.5,2.85,'b',8.5,b=True)
     text(8.4,2.85,'Genotype agreement of cross-library neighbours',7.,b=True)
+    total = sum(TOTALS)
+    text(177.2,2.85,f'Majority-vote errors     Input PCs  {errors[0]}/{total:,}     Global PCA  {errors[1]}/{total:,}',
+         5.75,MUTE,ha='right')
     for i,(x,nm) in enumerate(zip(CENTRES[:6],NAMES[:6])):
         text(x,8.05,nm,5.85,b=(i==0),ha='center')
         side=17.35
@@ -90,18 +108,19 @@ def draw(fig,rect):
     text(3,13.6,'Mixed library',6.1,b=True)
     text(3,17.2,'3,388 cells',5.65)
     text(3,20.55,'Input PC1 and PC2',5.2,MUTE)
-    line(153,6.3,153,60.9)
-    text(166,12.1,'293T neighbour',5.55,MUTE,ha='center')
-    text(166,15.2,'fraction',5.55,MUTE,ha='center')
+    line(137,6.3,137,60.9)
+    text(156.5,12.65,'293T neighbour fraction',5.7,MUTE,ha='center')
     for j in range(96):
-        box(157.4+j*17.2/96,18.15,17.2/96+.002,.95,CMAP((j+.5)/96))
+        box(143.5+j*26/96,15.85,26/96+(.13 if j<95 else 0),1.1,CMAP((j+.5)/96))
     for pos,lab in [(0,'0'),(.5,'0.5'),(1,'1')]:
-        x=157.4+17.2*pos
-        line(x,19.1,x,19.65,MUTE,.4);text(x,21.45,lab,5.15,MUTE,ha='center')
+        x=143.5+26*pos
+        line(x,16.95,x,17.5,MUTE,.4);text(x,19.35,lab,5.35,MUTE,ha='center')
     line(2.7,26,177.3,26)
     text(3,28.5,'SNV identity → neighbour majority',6.4,b=True)
-    text(150.4,28.5,'Width ∝ cell count',5.5,MUTE,ha='right')
-    text(166,31.7,'Uncorrected PCA',5.85,ha='center',b=True)
+    text(130.0,28.5,'Band width ∝ cell count',5.5,MUTE,ha='right')
+    for x, name, note in zip(CENTRES[-2:], ('Input PCs', NAMES[-1]), ('Before alignment', 'Uncorrected')):
+        text(x,28.5,name,5.85,ha='center',b=True)
+        text(x,31.95,note,5.3,MUTE,ha='center')
     for x,cols,label in [(3,DARK,'15/15 agree'),(37.0,LIGHT,'8–14/15 agree'),(75.4,ERROR,'0–7/15 agree')]:
         box(x,31.2,1.7,1.45,cols[0]);box(x+1.7,31.2,1.7,1.45,cols[1])
         text(x+4.65,31.95,label,5.5,MUTE)
@@ -115,10 +134,10 @@ def draw(fig,rect):
     line(2.7,56.0,177.2,56.0)
     text(3,57.65,'293T majority in N19',5.5,b=True)
     text(3,60.35,'of 92 cells',5.15,MUTE)
-    for i,(x,m) in enumerate(zip(CENTRES,KEYS)):
+    for i,(x,m) in enumerate(zip(CENTRES,order)):
         v=[vals[m,g] for g in CLS]
         target=[v[0][0]+v[0][1]+v[1][2],v[1][0]+v[1][1]+v[0][2]]
-        dest=[top,top+target[0]*factor+gap]; l,r=x-7.9,x+7.9
+        dest=[top,top+target[0]*factor+gap]; l,r=x-7.25,x+7.25
         for xx,starts,nn in [(l-.45,source,TOTALS),(r,dest,target)]:
             for g in (0,1):box(xx,starts[g],.45,nn[g]*factor,DARK[g])
         for k in [0,1,2]:
@@ -134,14 +153,8 @@ def draw(fig,rect):
             line(x+3.35,source[1]-1.25,x+4.3,source[1]-.1,MUTE,.35)
         for g,y in [(0,50.45),(1,53.75)]:
             wrong=v[g][2]
-            text(x,y,f'{wrong:,}',5.8,DARK[g] if wrong else MUTE,b=wrong>=100,ha='center')
+            text(x,y,f'{wrong:,}',5.8,DARK[g] if wrong else MUTE,b=bool(wrong),ha='center')
         text(x,59.1,str(focus[i]),5.85,b=(i==0),ha='center')
-    start=matching_summary()
-    line(2.7,62.,177.3,62.)
-    text(3,64.0,'Starting PCs',5.5,b=True)
-    text(21,64.0,'All 92 N19 cells already had a 293T neighbour majority.',5.5)
-    text(3,66.9,'Across 48,510 neighbour slots, genotype agreement rose from '
-         +f'{start[0]:.2f}% / {start[1]:.2f}% (seeds 1 / 18) to 100% with either matching rule (Supplementary Fig. 19).',5.4)
-    return {'centres_mm':CENTRES,'n19_concordant':focus,'eligible_N19':92,
+    return {'centres_mm':CENTRES,'band_order':order,'n19_concordant':focus,'eligible_N19':92,
             'genotype_cells':TOTALS,'displayed_seed':1,'map_width_mm':17.35,
             'map_limits':[[-22.5,24],[-16.5,30]]}

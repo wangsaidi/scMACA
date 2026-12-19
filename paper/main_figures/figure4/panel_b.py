@@ -181,7 +181,9 @@ def reciprocal(s,supp,ranks,weights):
         ax.axhline(15.5,color="#A66932",lw=.65,ls="--")
         ax.set(xscale="log",yscale="log",xlim=(.5,520.5),ylim=(.5,520.5))
         ax.set_xticks([1,15,500],["1","15","500"])
-        ax.set_yticks([1,15,500],["1","15","500"] if j==0 else [])
+        ax.set_yticks([1,15,500],["1","15","500"])
+        if j == 0:
+            ax.set_ylabel("ATAC → RNA rank", fontsize=5.8, labelpad=.8)
         minimal_axis(ax)
         rna,atac=(np.digitize(ranks[m,d],[16,51]) for d in DIRECTIONS)
         matrix=np.zeros((3,3))
@@ -202,7 +204,7 @@ def reciprocal(s,supp,ranks,weights):
     for x,label,color in [(96.7,"1–15","#20857B"),(119.8,"16–50","#BC8A55"),(147.5,"51+","#B8C7C8")]:
         supp.rect(x,44.3,2,1.6,color)
         supp.text(x+3,45,label,5.95)
-    s.text(42.4,107.2,"RNA query rank (x), ATAC query rank (y)",5.9,"center",GREY)
+    s.text(42.4,107.2,"RNA → ATAC rank",5.9,"center",GREY)
     s.text(42.4,116.4,"Top 15 in both directions · equal donor weights",6.1,"center",GREY)
     s.scale(62.7,70.0,10,SEQ,"1",str(int(v_max)))
     s.text(67.7,73.1,"Nuclei / bin (log)",5.45,"center",GREY)
@@ -253,7 +255,7 @@ def tails(s,supp,ranks,donor,weights):
                         top15_percent_equal_donor=ds.mean(0)[14]))
         ax.axvline(15,color=GREY,ls=":",lw=.54,zorder=0)
         ax.set(xlim=(1,50), ylim=(0,85),xticks=[1,15,50])
-        ax.set_yticks([0,40,80],["0","40","80"] if j==0 else [])
+        ax.set_yticks([0,40,80],["0","40","80"])
         if j==0: ax.set_ylabel("Recall (%)",fontsize=5.95,labelpad=1)
         minimal_axis(ax)
         lower.set(xlim=(15.5,513),xscale="log",ylim=(1.27,-.77))

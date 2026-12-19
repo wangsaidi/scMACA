@@ -9,7 +9,7 @@ import argparse, collections, hashlib, json, re
 from pathlib import Path
 import pymupdf as fitz
 
-DIGEST='87748b18f4a3028ab7f2fc54e3f1128537e0b86c4e713f40b03595bd22f38421'
+DIGEST='5bf794ca1ee198052977a1353f5f91baa74c9d50245270ac06e5a2637cafc474'
 S=1.4
 CAPS=[730,790,782,789,776,786,775]
 CAP_OFFSET=[62,16,45,44,46,44,40]

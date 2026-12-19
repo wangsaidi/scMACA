@@ -227,7 +227,9 @@ def _marrow_type(tile, label, x, y):
     if tile in (6, 7):  # Bidirectional ranks and recall
         if label in {"scMACA", "Seurat CCA"}:
             return (5.65, 0, 0) if tile == 6 else (5.95, 3.75, .3)
-        if label in {"RNA query rank (x), ATAC query rank (y)", "Neighbours searched"}:
+        if label == "ATAC → RNA rank":
+            return 5.85, -5, 0
+        if label in {"RNA → ATAC rank", "Neighbours searched"}:
             return 6, 0, 1.6
         if label.isdigit():
             if y < 340:

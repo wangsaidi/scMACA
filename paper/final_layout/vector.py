@@ -29,6 +29,7 @@ def vectors(i, local, meta):
  w=f.DocumentWriter(str(fname),'compress=yes,compress-fonts=yes,garbage=deduplicate')
  dev=w.begin_page(sheet);dev.device=dev.this;s=.12
  # Preserve empty gutters when blocks move into another block's unused margin.
+ gaps=[]
  for l,t,r,b,ex,ey,*stretch in data['translations_px']:
   if i==4 and l==round(424*4252/1260) and ex<0:
    t=round(222*4252/1260);l=round(440*4252/1260)
@@ -36,12 +37,25 @@ def vectors(i, local, meta):
    l=round(820*4252/1260)
   src=f.Rect(l*s,t*s,r*s,b*s)&q.rect
   target=src+(ex*s,ey*s,ex*s,(ey+(stretch[0]-1 if stretch else 0))*s)
+  if i==2 and stretch:
+   # Bridge only the inter-row gap in the baseline separator. Stretching
+   # a clipped PDF page can create hidden, page-spanning strokes.
+   gaps.append(target)
+   continue
   mat=f.Matrix(1,0,0,1,ex*s,ey*s) if not stretch else src.torect(target)
   path=m.fz_new_path();m.fz_rectto(path,*target)
   m.fz_clip_path(dev.device,path,0,f.JM_matrix_from_py(f.Identity),f.JM_rect_from_py(target))
   dl.run(dev,mat,target)
   m.fz_pop_clip(dev.device)
  w.end_page();w.close()
+ if gaps:
+  x=137*72/25.4
+  with f.open(stream=fname.read_bytes(), filetype='pdf') as seams:
+   page=seams[0]
+   for gap in gaps:
+    assert gap.x0<x<gap.x1
+    page.draw_line((x,gap.y0),(x,gap.y1),width=.46,color=(204/255,216/255,215/255))
+   fname.write_bytes(seams.tobytes(garbage=4,deflate=True,no_new_id=True))
  if i in (3,4):
   tmp=f.open(stream=fname.read_bytes(),filetype='pdf');unicode_map(tmp,q);fname.write_bytes(tmp.tobytes(garbage=4,deflate=True));tmp.close()
  d=f.open(fname);p=d[0]

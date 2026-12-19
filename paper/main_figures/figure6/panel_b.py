@@ -39,7 +39,7 @@ def draw_b():
         a.set(xlim=(-LIM,LIM), ylim=(-LIM,LIM), xticks=[-.3,0,.3], yticks=[-.3,0,.3],
               aspect="equal")
         a.tick_params(labelsize=5.65, length=1.65, pad=1)
-        a.tick_params(axis="y", labelleft=(j==0), left=(j==0))
+        a.tick_params(axis="y", labelleft=True, left=True)
         label(fig, left+side/2, 15.1, f"{SLAB[j]} ({take.sum()})", 6.45, ha="center", weight="bold")
     label(fig, 2.0, 30.9, "Nine-source fit", 6.25, ha="center", rotation=90)
     label(fig, 71.75, 49.5, "Ten-source fit", 6.35, ha="center")

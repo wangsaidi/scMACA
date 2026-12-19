@@ -69,15 +69,6 @@ def lower_panel(letter):
                 value = label.get_text()
                 if value == letter:
                     label.set_fontsize(8)
-                if value in {'Starting PCs', 'All 92 N19 cells already had a 293T neighbour majority.'} or value.startswith('Across 48,510 neighbour slots'):
-                    label.remove()
-                if value == 'Fig. S20 query':
-                    label.set_text('Traced cell')
-        if letter == 'b':
-            # Remove the divider of the two sentences now carried in the legend.
-            footer_rules = [line for line in figure.axes[0].lines if list(line.get_ydata()) == [62., 62.]]
-            assert len(footer_rules) == 1
-            footer_rules[0].remove()
         box = Bbox.from_bounds(0, (height-retained_height)/25.4, 180/25.4, retained_height/25.4)
         buffer = BytesIO()
         figure.savefig(buffer, format='pdf', bbox_inches=box, pad_inches=0,

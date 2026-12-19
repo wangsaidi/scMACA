@@ -26,14 +26,11 @@ def draw(fig,rect,source=None):
         return c.text(x,y,s,fontsize=size,color=color,ha=ha,va='center',
                       weight='bold' if bold else 'normal')
     def line(y): c.plot([3.,177.4],[y,y],lw=.42,c=RULE)
-    def style(a,ind,hide_left=False):
+    def style(a):
         a.patch.set_alpha(0);a.spines[['top','right']].set_visible(False)
         for k in ('left','bottom'):
             a.spines[k].set_color(AX);a.spines[k].set_linewidth(.42)
         a.tick_params(length=1.2,width=.42,colors=SUB,labelsize=5.05,pad=.9)
-        if ind:
-            a.tick_params(axis='y',labelleft=False)
-            if hide_left: a.tick_params(axis='y',length=0);a.spines['left'].set_visible(False)
     folder=Path(source or HERE/'c_data')
     audit=json.loads((folder/'source_check.json').read_text(encoding='utf8'))
     assert audit['methods']==METHODS
@@ -51,10 +48,10 @@ def draw(fig,rect,source=None):
         tx(x,7.,name,5.9,co,True,'center')
     line(9.00)
 
-    tx(3.,11.15,'Batch-specific rare state C',6.15,bold=True)
-    tx(3.,14.05,'Partial overlap · 20 cells',5.4,SUB)
+    tx(3.,11.15,'Partial overlap',6.15,bold=True)
+    tx(3.,14.05,'20 cells in rare state C',5.4,SUB)
     c.scatter([3.78],[17.5],s=13,edgecolors=INK,linewidth=.7,facecolors='none')
-    tx(5.7,17.5,'Fig. S20 query',5.1,SUB)
+    tx(5.7,17.5,'Traced cell',5.1,SUB)
     tx(19.6,17.4,'Cell ρ',5.15,SUB)
     ramp=colors.LinearSegmentedColormap.from_list('cell_distances',['#436594','#FAF4DD','#CA6137'])
     norm=colors.TwoSlopeNorm(vmin=-.8,vcenter=0,vmax=.8)
@@ -75,7 +72,7 @@ def draw(fig,rect,source=None):
         a.scatter(query.z1,query.z2,s=26,facecolors='none',edgecolors=INK,lw=.7)
     line(22.0)
 
-    tx(3.,25.7,'Within-state distance ρ',6.15,bold=True)
+    tx(3.,25.7,'Distance ρ in state C',6.15,bold=True)
     tx(3.,29.2,'x  Independent input (1–10)',5.35,SUB)
     c.plot([4.08,4.08],[31.1,33.86],color='#5A7073',lw=.77,zorder=1)
     c.scatter([4.08],[32.48],s=6.9,c=SUB,edgecolors='white',lw=.20,zorder=2)
@@ -91,14 +88,14 @@ def draw(fig,rect,source=None):
         a.vlines(ix,arr.min(axis=1),arr.max(axis=1),color='#5A7073',lw=.77,zorder=1)
         a.scatter(ix,v,s=6.9,c=COL[i],edgecolors='white',lw=.20,zorder=2)
         a.set(xlim=(.45,10.55),ylim=(-.30,.65),xticks=[1,10],yticks=[-.2,0,.6])
-        a.set_yticklabels(['−0.2','0','0.6']);style(a,i,True)
+        a.set_yticklabels(['−0.2','0','0.6']);style(a)
         means[m]=float(v.mean())
         assert np.isclose(means[m],audit['rare_c_mean_two_seed_fidelity'][m],rtol=0,atol=2e-15)
         tx(x,42.6,f'{v.mean():.3f}',5.85,COL[i],True,'center')
     line(45.0)
 
     tx(3.,47.7,'Opposing batch shifts',6.15,bold=True)
-    tx(3.,51.0,'Separate simulation',5.45,SUB)
+    tx(3.,51.0,'200 cells per state',5.45,SUB)
     tx(3.,54.15,'Δρ relative to Harmony',5.45,SUB)
     tx(3.,57.3,'States A–C · 10 inputs each',5.3,SUB)
     tx(3.,60.4,'Bar   Mean difference',5.2,SUB)
@@ -112,7 +109,7 @@ def draw(fig,rect,source=None):
             a.scatter(j+np.linspace(-.19,.19,10),dd,s=3.6,lw=0,c=COL[i],alpha=.81)
             a.plot([j-.30,j+.30],[dd.mean()]*2,c=COL[i],lw=.88)
         a.set(xlim=(-.45,2.47),ylim=(-lim,lim),xticks=[0,1,2],yticks=[-.1,0,.1])
-        a.set_xticklabels(['A','B','C']);a.set_yticklabels(['−0.1','0','0.1']);style(a,i)
+        a.set_xticklabels(['A','B','C']);a.set_yticklabels(['−0.1','0','0.1']);style(a)
     return {'cells':20,'query_index':qid,'partners':19,'partial_overlap_inputs':10,
             'rare_state_batches':['batch0'],'opposing_shift_states':3,'opposing_shift_inputs_per_state':10,
             'rare_state_means':means,'axes_extent_mm':[W,H]}

@@ -95,8 +95,6 @@ def draw_c():
         tile.tick_params(pad=1.15, length=1.7, labelsize=5.65)
         if j == 0:
             tile.set_ylabel("Rescored matches", fontsize=6.0, labelpad=1.3)
-        else:
-            tile.tick_params(labelleft=False)
 
     label(fig, 3, 47.5, "Upper: archived   ·   Lower: rescored", 6.05)
     label(fig, 61, 47.5, "◇ query", 6.05)

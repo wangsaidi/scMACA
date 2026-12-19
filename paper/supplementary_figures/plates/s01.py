@@ -92,7 +92,10 @@ def build(fig):
         ax.plot(baseline,y,'o',ms=4,mec=MUTED,mfc='white',mew=.8)
         ax.plot(aligned,y,'D',ms=4,mec=TEAL,mfc='#b9dcd5',mew=.7)
         ax.plot(aligned,y,'.',ms=2.1,color=TEAL)
-        ax.text(-.055,y,f'Seed {seed}',transform=ax.get_yaxis_transform(),ha='right',va='center',fontsize=6.2)
+        assert aligned==subset.loc['one_to_one','pct']==100
+        assert np.isclose(baseline,100*subset.loc['no_link','matched_slots']/subset.loc['no_link','all_slots'])
+        ax.text(-.26,y,f'Seed {seed}',transform=ax.get_yaxis_transform(),ha='right',va='center',fontsize=6.2)
+        ax.text(-.04,y,f'{baseline:.2f}%',transform=ax.get_yaxis_transform(),ha='right',va='center',fontsize=6.2,color=MUTED)
     ax.set(xlim=(78,102),ylim=(-.3,4.45),yticks=[],xticks=[80,85,90,95,100])
     ax.spines['left'].set_visible(False)
     ax.grid(axis='x',color='#e5ebeb',lw=.45)

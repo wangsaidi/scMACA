@@ -23,7 +23,7 @@ MAP_IDS = ROOT / 'figure2/cellline/library/cells_PC1_PC2.csv.gz'
 MIXED_IDS = ROOT / 'figure2/cellline/queries/mixed_queries.csv'
 METHODS = {'scmaca_original_raw_full':'scMACA full','harmony':'Harmony (Py)',
            'scanorama_NEW_main14_common_gene':'Scanorama','clustermnn_native_counts':'ClusterMNN',
-           'r_fastmnn_native':'fastMNN','seurat_cca':'Seurat CCA','pca_global_reference':'Uncorrected PCA'}
+           'r_fastmnn_native':'fastMNN','seurat_cca':'Seurat CCA','pca_global_reference':'Global PCA'}
 SIM_METHODS = {'scmaca_full_auto':'scMACA full','scmaca_centroid_auto':'scMACA centroid',
                'harmony_direct_python_savedPC50':'Harmony','r_fastmnn':'fastMNN',
                'scvi':'scVI','clustermnn_native_nn_graph':'ClusterMNN'}
@@ -129,8 +129,9 @@ def source_data(dest):
     np.testing.assert_allclose(locked[['pc1','pc2']],roster[['shared_PC1','shared_PC2']],rtol=0,atol=1e-12)
     ids=roster.loc[roster.batch.eq(2),'cell'].reset_index(drop=True)
     assert ids.equals(mixed.barcode)
-    calls=read(book,CELL/'score/paired_cells.csv.gz','Map query IDs to published barcodes and genotype calls')
-    calls=calls.loc[calls.seed.eq(1)].set_index('archived_cell_id').loc[ids]
+    paired=read(book,CELL/'score/paired_cells.csv.gz','SNV calls, query IDs and unaligned input PC votes')
+    assert not paired.duplicated(['seed','archived_cell_id']).any()
+    calls=paired.loc[paired.seed.eq(1)].set_index('archived_cell_id').loc[ids]
     mapcells=locked.copy()
     mapcells.insert(0,'archived_cell_id',roster.cell)
     mapcells['seed1_node']=roster.node
@@ -162,12 +163,23 @@ def source_data(dest):
     book.add('A metatype labels','Seed 1, mixed library. Both groups match N0 in the pure 293T library. The denominators include mixed and unassigned SNV calls.',composition)
     support=read(book,F2/'Source_data_B.csv','2b: published seed-1 band counts and the N19 subpopulation')
     checks=read(book,F2/'data/b_genotype_counts.csv','Check majority-vote counts for seven representations at both seeds')
+    card=read(book,F2/'data/matching_rule_genotype.csv','2b: no_link input PCs and aligned matching policies')
+    controls=card[card.arm.eq('no_link')].set_index(['seed','group'],verify_integrity=True)
+    # The maps show the six fitted workflows. The two baselines are band comparisons only.
+    order=list(METHODS.items())
+    order.insert(-1,('no_link','Input PCs'))
     summary=[]
     colour=[]
     for seed in (1,18):
         frame=mapcells.loc[mixmask,['archived_cell_id','pc1','pc2','seed1_node','snv_call']].copy()
         frame.insert(0,'seed',seed)
-        for code,label in METHODS.items():
+        by_id=paired.loc[paired.seed.eq(seed)].set_index('archived_cell_id').loc[ids]
+        np.testing.assert_array_equal(by_id.snv_call,frame.snv_call)
+        np.testing.assert_array_equal(by_id.seed1_node,frame.seed1_node)
+        x=by_id.no_link_293T_votes.to_numpy()
+        assert np.all((x>=0) & (x<=15) & (x==np.rint(x)))
+        votes[seed,'no_link']=x.astype(int)
+        for code,label in order:
             v=votes[seed,code]
             frame[label]=v
             for group in ('293T','Jurkat'):
@@ -176,18 +188,25 @@ def source_data(dest):
                 n19=frame.seed1_node.eq(19).values
                 focus=int((v[n19]>=8).sum()) if group=='293T' else None
                 row=(seed,label,group,len(g),sum(g==15),sum((g>=8)&(g<15)),sum(g<8),sum(g>=8),focus)
-                ref=checks.query('method==@code and seed==@seed').set_index('group').loc['SNV_'+group]
-                assert row[7]==ref.correct_majority and ref.n==len(g)
-                if seed==1:
+                if code=='no_link':
+                    ref=controls.loc[seed,group]
+                    np.testing.assert_array_equal(g,by_id.no_link_genotype_matched_votes.to_numpy()[selected])
+                    assert (len(g),sum(g),row[4],row[7]) == (
+                        ref.queries,ref.genotype_matched_votes,ref.unanimous_correct,ref.majority_correct)
+                    if seed==1 and focus is not None:
+                        assert focus==controls.loc[seed,'seed1_N19_293T'].majority_correct
+                else:
+                    ref=checks.query('method==@code and seed==@seed').set_index('group').loc['SNV_'+group]
+                    assert row[7]==ref.correct_majority and ref.n==len(g)
+                if seed==1 and code!='no_link':
                     old=support.query('method==@code and genotype==@group').iloc[0]
                     assert row[4:8]==(old.unanimous_correct,old.split_correct,old.discordant,old.concordant)
                     if focus is not None: assert focus==old.N19_with_293T_majority
                 summary.append(row)
         colour.append(frame)
-    book.add('B genotype agreement','Counts for seed 1 (displayed) and seed 18 (repeat). The N19 column uses the same 92 seed-1-defined queries for both seeds. Uncorrected PCA enters the count comparison only.',pd.DataFrame(summary,columns=['seed','representation','snv_call','queries','all_15_correct','8_to_14_correct','0_to_7_correct','correct_majority','N19_293T_majority_of_92']))
-    book.add('B neighbour votes','One row per mixed query and seed. Each representation column counts pure 293T cells among 15 neighbours; dividing by 15 reproduces the map colour. Use all six fitted workflows for the maps. The seventh is the global PCA comparator.',pd.concat(colour,ignore_index=True))
-    card=read(book,F2/'data/matching_rule_genotype.csv','2b legend: exact starting PC control and aligned matching policies')
-    book.add('B exact input control','The input in this component comparison is scMACA’s own 50 PCs. The uncorrected PCA comparator in the panel uses a separate global fit.',card[card.group.eq('single_line_calls')].assign(arm=lambda x:x.arm.map(ARMS)))
+    book.add('B genotype agreement','Band counts by genotype at seed 1 (displayed) and seed 18 (repeat). The N19 column tracks the same 92 seed-1 queries. The final two baselines are Input PCs and Global PCA.',pd.DataFrame(summary,columns=['seed','representation','snv_call','queries','all_15_correct','8_to_14_correct','0_to_7_correct','correct_majority','N19_293T_majority_of_92']))
+    book.add('B neighbour votes','Each row gives the number of 293T cells among 15 neighbours for one query and seed. Divide the first six workflow counts by 15 for map colours. Only the bands include both PCA controls.',pd.concat(colour,ignore_index=True))
+    book.add('B exact input control','Shared input PCs are the 50 components entering scMACA before alignment. Global PCA uses a separate fit. Only the two matching policies and their shared input enter this comparison.',card[card.group.eq('single_line_calls')].assign(arm=lambda x:x.arm.map(ARMS)))
 
     cd=F2/'c_data'
     frozen=json.loads((cd/'source_check.json').read_text(encoding='utf8'))
@@ -240,6 +259,7 @@ def source_data(dest):
         ('archived_cell_id / published_mixed_barcode','archived_cell_id is unique across libraries. For 42 mixed-library IDs, the archive added a .1 suffix; the barcode without it links to the original SNV table. Pure-library rows have no mixed-barcode or SNV call.'),
         ('seed1_node / N19','Seed-1 graph node. The N19 subset comprises 92 cells, all SNV-assigned 293T. Its membership is held fixed for the seed-18 count.'),
         ('snv_call / eligible denominator','Only 1,540 SNV-assigned 293T and 1,694 Jurkat queries enter genotype agreement. The 52 Mixed and 102 Unassigned calls still appear in the PC maps.'),
+        ('Input PCs / Global PCA','Input PCs are the shared starting PCs of scMACA (no_link in paired_cells.csv.gz). Global PCA is a separate uncorrected fit (pca_global_reference in genotype_audit.npz).'),
         ('B boundaries and fractions','B votes are integer 293T neighbour counts out of 15. The correct vote count is the 293T count for a 293T query and its complement for Jurkat. Correct majority requires at least eight matches.'),
         ('arm / group / vote_positions','Three arms use the same scMACA input and 6,143 pure references. vote_positions = number of eligible queries × 15, including repeated references. These slots and computational seeds are not independent biological replicates.'),
         ('n, seed1, seed18, rho','n is the simulated state size. seed1 and seed18 contain within-state all-pairs Spearman rho at each seed. The unit of repetition across the middle and bottom rows is independent simulation input.'),

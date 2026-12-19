@@ -2,7 +2,8 @@
 from pathlib import Path
 import sys
 
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+import numpy as np
+from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.lines import Line2D
 
 from style import INK, LIGHT, MUTED, PLUM, TEAL, ax, label, plt
@@ -57,7 +58,7 @@ def draw_a():
             a.scatter(xs[idx],ys[idx],s=21,marker=markers[j],color=colours[j],
                       edgecolor="white",lw=.38,zorder=4)
         a.set(xlim=axis_bounds,ylim=axis_bounds,xticks=[-.08,0,.10],yticks=[-.08,0,.10])
-        a.tick_params(labelleft=k==0, labelsize=5.45, pad=1.15)
+        a.tick_params(labelleft=True, labelsize=5.45, pad=1.15)
         if k==0: a.set_ylabel("Seed 18",fontsize=6.2,labelpad=1.2)
         # The colours and glyphs refer to the same two populations as the header.
         for j,dx in [(0,-7),(1,2)]:
@@ -72,7 +73,9 @@ def draw_a():
     assert shared.index.equals(refit.index)
     coords = shared[["pc1","pc2"]].to_numpy()
     shift = (refit.e1 - shared.e1).to_numpy()
-    norm=TwoSlopeNorm(0,float(shift.min()),float(shift.max()))
+    # Use a single scale for both signs, rounded outwards to 0.01.
+    limit = np.ceil(np.max(np.abs(shift)) * 100) / 100
+    norm = Normalize(vmin=-limit, vmax=limit)
     cmap=LinearSegmentedColormap.from_list("refit_shift", ["#325E97","#EEF0E9","#AB4E2F"])
     data_min=coords.min(axis=0)
     data_max=coords.max(axis=0)

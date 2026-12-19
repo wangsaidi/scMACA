@@ -99,7 +99,7 @@ def overview(art,counts,pc,traced):
                    cmap=CHANGE,norm=DIFF_NORM,edgecolors="#617373",linewidth=.09)
         ax.scatter(frame.loc[sample,"PC1"],frame.loc[sample,"PC2"],marker="D",s=11,
                    facecolor="none",edgecolor=INK,linewidth=.6,zorder=5)
-        axes_pc(ax,xlim,ylim,[-10,10,30],[-10,0,10,20],j==0)
+        axes_pc(ax,xlim,ylim,[-10,10,30],[-10,0,10,20],True)
         art.text(x+13.95,17.2,ASSAY_LABELS[j],size=6.5,align="center",bold=True)
     art.text(1.8,33,"PC2",size=5.7,align="center",rotation=90,color=MUTED)
     art.text(37.7,49.2,"Input PC1",size=5.85,align="center",color=MUTED)
@@ -119,7 +119,7 @@ def example_views(art,pc,traced):
     all_ids=pd.unique(pd.concat([tracked.query_fit_id,tracked.reference_fit_id],ignore_index=True))
     all_pc=idx.loc[all_ids,["PC1","PC2"]]
     limits=[(all_pc[c].min()-1.25,all_pc[c].max()+1.25) for c in all_pc]
-    for mi,(method,group_x) in enumerate(zip(pair_methods,[78.4,129.2])):
+    for mi,(method,group_x) in enumerate(zip(pair_methods,[78.4,131.2])):
         art.text(group_x+24.4,16.2,["scMACA","Seurat CCA"][mi],size=6.55,align="center",bold=True)
         art.rule(group_x+2.1,group_x+47,18,tone="#DEE4E3",width=.45)
         for j,d in enumerate(DIRECTIONS):
@@ -134,9 +134,9 @@ def example_views(art,pc,traced):
                 ax.plot([q.PC1,r.PC1],[q.PC2,r.PC2],color=col,linewidth=.48,alpha=.73)
                 ax.scatter(r.PC1,r.PC2,s=5.6,facecolor=col,edgecolor="white",linewidth=.21,zorder=4)
             ax.scatter(q.PC1,q.PC2,s=12,marker="D",facecolor=INK,edgecolor="white",linewidth=.30,zorder=5)
-            ax.text(.98,.025,f"{int(rows.reference_is_B.sum())}/15 B",size=5.95,ha="right",va="bottom",
+            ax.text(.91 if mi == 1 else .98, .025, f"{int(rows.reference_is_B.sum())}/15 B",size=5.95,ha="right",va="bottom",
                     transform=ax.transAxes,color=INK,bbox=dict(fc="white",ec="none",pad=.1))
-            axes_pc(ax,*limits,[-10,0,10],[-10,0],mi==0 and j==0)
+            axes_pc(ax,*limits,[-10,0,10],[-10,0],j==0)
             art.text(x+10.9,20.4,ASSAY_LABELS[j],size=5.85,align="center",color=MUTED)
     art.text(78.8,52.7,"◆  Query nucleus",size=5.9,color=INK)
     art.swatch(101,52.7,TEAL,"B reference")
@@ -162,7 +162,7 @@ def count_comparison(art,counts,weights):
                   origin="lower",extent=[-.5,15.5,-.5,15.5])
         ax.plot([-.5,15.5],[-.5,15.5],color="#6D837F",ls=":",lw=.58)
         ax.set(xticks=[0,5,10,15],yticks=[0,5,10,15],xlim=(-.5,15.5),ylim=(-.5,15.5))
-        ax.tick_params(labelleft=j==0,pad=1)
+        ax.tick_params(left=True, labelleft=True, pad=1)
         top_ax=art.box(x,70.6,side,4.9)
         top_ax.bar(np.arange(16),table.sum(axis=0),color=OCHRE,width=.86,linewidth=0)
         top_ax.set(xlim=(-.5,15.5),ylim=(0,40))

@@ -23,7 +23,11 @@ def source(i):
  if i==3:
   # Omit the single grey separator touching the query square, before
   # separating the two coordinate systems. The square is its own untouched path.
-  k=28;t=doc.xref_stream(k);a=b'244.062992 121.748031 m\n244.062992 23.527559 l'
+  a=b'244.062992 121.748031 m\n244.062992 23.527559 l'
+  # The object number depends on the PDF writer, not on the geometry.
+  k, = [ref for ref in range(1, doc.xref_length())
+        if doc.xref_is_stream(ref) and a in doc.xref_stream(ref)]
+  t=doc.xref_stream(k)
   assert t.count(a)==1
   assert t.count(a+b'\n\nS')==1
   doc.update_stream(k,t.replace(a+b'\n\nS',a+b'\n\nn'))
@@ -52,10 +56,9 @@ def design(i):
   B(0,112,205,331,-7,11);B(205,112,375,331,0,11);B(375,112,554,331,7,11)
   B(554,35,589,331,0,11);B(589,35,1092,77,0,11);B(1092,35,1260,77,17,11);B(589,77,1260,331,0,11)
   R(331,343,22);R(343,374,31)
-  B(0,374,150,467,0,39)
-  B(0,467,150,513,0,None,'2b. Input PC1 and PC2');B(150,374,1260,513,0,39)
+  R(374,513,39)
   R(513,520,50)
-  R(520,543,55,(850,0),(1062,0,None,'2b. Band width encodes cell count'),(1260,0))
+  R(520,543,55)
   R(543,568,60);R(568,657,69)
   R(657,668,74);R(668,714,77);R(714,721.6,80);R(721.6,756,85)
   R(756,769,95);R(769,796,107)
@@ -79,18 +82,20 @@ def design(i):
   R(853,872,108,(316,-28),(625,28),(947,-28),(1260,28))
   R(872,916,115,(316,-28),(625,28),(947,-28),(1260,28))
   R(916,933,121);R(933,961,130)
-  R(961,1144,140,(275,8),(501,-90),(606,-65),(718,-40),(830,-15),(943,10),(1054,35),(1260,60))
+  R(961,1144,140,(275,8),(497,-90),(606,-65),(718,-40),(830,-15),(943,10),(1054,35),(1260,60))
   R(1144,9999,149)
  if i==4:
   R(0,34,4)
-  # Separate tick labels on the four input-PC plots, centre both PC1 labels.
+  # Separate tick labels on the input-PC plots and centre the PC1 labels.
   B(0,34,555,60,70,13)
-  B(0,60,266,235,-19,17);B(266,60,424,235,20,17)
+  # The second map now carries its own ordinate. Split just below it.
+  B(0,60,242,235,-19,17);B(242,60,268,208,20,17)
+  B(242,208,268,235,-19,17);B(268,60,424,235,20,17)
   B(424,60,555,245,-214,33)
   B(0,235,424,275,0,38);B(424,245,555,275,0,38)
   B(555,34,1260,59,145,13)
   B(555,59,900,80,-29,19);B(900,59,1260,80,47,19)
-  for l,r,dx in [(555,774.2,-42),(774.2,899,-16),(899,1026,34),(1026,1260,60)]:
+  for l,r,dx in [(555,774.2,-42),(774.2,895,-16),(895,1035,24),(1035,1260,50)]:
    B(l,80,r,228,dx,23)
   B(555,228,1260,245.1,9,29);B(555,245.1,1260,275,87,38)
   R(275,302,52,(540,65),(1260,148))
@@ -110,7 +115,7 @@ def design(i):
  if i==5:
   R(0,32,4);R(32,42,7);R(42,61,14,(300,-9),(532,-4),(770,0),(995,4),(1260,9))
   B(0,61,35,250,0,32)
-  for l,r,dx in [(35,300,-9),(300,532,-4),(532,770,0),(770,995,4),(995,1260,9)]:
+  for l,r,dx in [(35,289,-9),(289,523,-4),(523,757,0),(757,990,4),(990,1260,9)]:
    B(l,61,r,138,dx,18);B(l,138,r,250,dx,46)
   R(250,278,51);R(278,311,63);R(311,323,65);R(323,349,71)
   R(349,500,77);R(500,528,82);R(528,556,94)
@@ -147,10 +152,12 @@ def make(i, main, meta):
   ex=px(dx);ey=px(dy)
   cut1=ink[y1:y2,x1-1]&ink[y1:y2,x1] if x1>0 else []
   cut2=ink[y1-1,x1:x2]&ink[y1,x1:x2] if y1>0 else []
-  if np.any(cut1):issues.append(('X',x,y,Y,int(np.sum(cut1))))
+  # A shared edge within one translation does not split a mark.
+  same_left = any(q[2] == x and q[1] <= y and Y <= q[3] and tuple(q[4:6]) == (dx,dy) for q in tiles)
+  if np.any(cut1) and not same_left:issues.append(('X',x,y,Y,int(np.sum(cut1))))
   if np.any(cut2):
    xp=np.where(cut2)[0]+x1
-   if i==2 and min(xp)>=px(1069) and max(xp)<=px(1073):
+   if i==2 and min(xp)>=px(957) and max(xp)<=px(961):
     ey0=next(e for l,t,r,b,_,e,*_more in rects if b==y1 and l<=xp[0]<r)
     if ey0<ey:
      canvas[y1+ey0:y1+ey,xp]=a[y1,xp]
@@ -172,7 +179,7 @@ def make(i, main, meta):
  for dim in (0,1):
   a1=np.swapaxes(ink,0,dim);a2=np.swapaxes(offsets,0,dim)
   cross=(a2[1:]!=a2[:-1])&a1[1:]&a1[:-1]
-  if i==2 and dim==0:cross[:,px(1069):px(1073)]=False
+  if i==2 and dim==0:cross[:,px(957):px(961)]=False
   if np.any(cross):issues.append(('severed mark',dim,int(cross.sum())))
  nonwhite=int((np.any(canvas!=255,axis=2)).sum());before=int(ink.sum())
  if nonwhite!=before-omitted+added:issues.append(('loss',nonwhite-(before-omitted+added)))

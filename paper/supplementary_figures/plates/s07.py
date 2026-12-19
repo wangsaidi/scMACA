@@ -49,9 +49,15 @@ def build(fig):
             vals=row[fields].to_numpy(dtype=float)
             ax.plot(xx,vals,lw=.65,color=LINE,zorder=1)
             for k,val in enumerate(vals):ax.scatter(k,val,s=11,edgecolor=colors[k],facecolor="white",lw=.65,zorder=2)
-        ax.scatter(xx,sub[fields].mean(),color=INK,s=15,marker="D",zorder=3)
+        assert len(sub)==sub.donor.nunique()==5 and sub[fields].notna().all().all()
+        means=sub[fields].mean()
+        ax.scatter(xx,means,color=INK,s=15,marker="D",zorder=3)
         ax.set_title(title,fontsize=7.2,loc="left",color=INK,weight="bold",pad=3)
         ax.set(ylim=(0,.065),xlim=(-.32,2.32));ax.set_xticks(xx,["Training\nmean","Matched\nRNA","Exchanged\nRNA"])
+        # Show means at the same precision when contrasts are too small to resolve by eye.
+        for k,mean in enumerate(means):
+            xpos=fig.transFigure.inverted().transform(ax.transData.transform((k,0)))[0]
+            fig.text(xpos,.693,f"{mean:.4f}",ha="center",va="center",fontsize=6.4,weight="bold",color=INK)
         ax.set_yticks([0,.02,.04,.06])
         if i==0:ax.set_ylabel("Mean absolute error",fontsize=6.8)
         else:ax.tick_params(axis="y",labelleft=False)

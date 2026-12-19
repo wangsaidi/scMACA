@@ -56,15 +56,15 @@ def draw_a():
             ax.scatter([avg], [70], marker=marker, s=9, c=color, lw=.23,
                        edgecolor="white", zorder=4)
         ax.set(xlim=(0, 5), ylim=(0, 76), xticks=[0, 2, 4], yticks=[0, 70])
-        ax.tick_params(axis="y", labelleft=col == 0, left=col == 0)
-        ax.tick_params(axis="x", bottom=row == 1, labelbottom=row == 1)
+        ax.tick_params(axis="y", labelleft=True, left=True)
+        ax.tick_params(axis="x", bottom=True, labelbottom=row == 1)
     text_at(fig, 2.4, 28.1, "Cells per bin (%)", rotation=90, ha="center")
     text_at(fig, 90, 50.7, "Normalized surface CD25", ha="center")
     text_at(fig, 177.5, 50.7, "Δ  stimulated − unstimulated mean", ha="right", color=MUTED, size=6)
     return fig
 
 
-def preprocessing_plot(ax, data, case, *, bias, show_y):
+def preprocessing_plot(ax, data, case, *, bias):
     k = CASES.index(case)
     if bias:
         values = data.control[:, k], data.stim[:, k]
@@ -81,7 +81,7 @@ def preprocessing_plot(ax, data, case, *, bias, show_y):
     if not bias:
         ax.set_xticklabels(["0", "1.5", "3"])
         ax.set_yticklabels(["0", "1.5", "3"])
-    ax.tick_params(axis="y", labelleft=show_y, left=show_y)
+    ax.tick_params(axis="y", labelleft=True, left=True)
     ax.set_title(case, fontsize=6.5, weight="bold", color=COL[k], pad=2)
 
 
@@ -93,10 +93,10 @@ def draw_b():
     text_at(fig, 121, 10.8, "Bias in each culture", size=7.25, weight="bold")
     for col, case in enumerate(CASES):
         ax = axes_at(fig, 12.5 + 24.5*col, 17, 21, 20)
-        preprocessing_plot(ax, data, case, bias=False, show_y=col == 0)
+        preprocessing_plot(ax, data, case, bias=False)
     for col, case in enumerate(("GG", "CC")):
         ax = axes_at(fig, 122 + 29*col, 17, 21, 20)
-        preprocessing_plot(ax, data, case, bias=True, show_y=col == 0)
+        preprocessing_plot(ax, data, case, bias=True)
     text_at(fig, 2.1, 27.2, "Estimated induction", ha="center", rotation=90)
     text_at(fig, 59.5, 43.3, "Measured induction", ha="center")
     text_at(fig, 112.0, 27.2, "Stimulated bias", ha="center", rotation=90)

@@ -56,11 +56,10 @@ def main_distance(rows, tmp):
         ax.set(xlim=LIMITS,ylim=LIMITS,aspect="equal",facecolor="#F8FAF8")
         ax.plot(LIMITS,LIMITS,c="#849C98",lw=.6,ls=(0,(2,1.5)))
         ax.scatter(a,b,c=np.where(b<a,LOW,HIGH),s=3.0,lw=0,alpha=.79)
-        ax.set_yticks([.4,1,1.7] if j==0 else [])
-        ax.set_xticks([.4,1,1.7] if j==0 else [])
-        if j==0:
-            ax.set_xticklabels(["0.4","1","1.7"]); ax.set_yticklabels(["0.4","1","1.7"])
-            ax.tick_params(labelsize=5.1,width=.4,length=1.2,pad=.8)
+        for set_ticks in (ax.set_xticks, ax.set_yticks):
+            set_ticks([.4, 1, 1.7], ["0.4", "1", "1.7"])
+        ax.tick_params(labelsize=5.1, width=.4, length=1.2, pad=.8,
+                       left=True, bottom=True, labelleft=(j == 0), labelbottom=(j == 0))
         c.text(x+8.1,36.1,f"{sum(b<a)}/193",5.9,True,"center",LOW if sum(b<a) else HIGH)
     c.text(49.5,40.4,"Another type is closer below the diagonal",5.7,color=LOW)
     c.text(178,40.4,"x   Other DCs       y   Closest other type",5.7,align="right",color=SUB)

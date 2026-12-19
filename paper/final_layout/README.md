@@ -19,6 +19,10 @@ The build checks all ten inputs against `reference.json`. It verifies the SHA-25
 
 For the plots and measurements underlying the frozen plates, see [main figures](../main_figures/), [supplementary figures](../supplementary_figures/) and [tables and source data](../tables/). See the [panel index](../../FIGURE_CODE.md) for individual plotting functions.
 
+## Reading the panels
+
+Figure 2b shows six maps on the same display axes. It scores neighbourhoods in each workflow's own space and compares the two PCA baselines separately. The two simulations in Figure 2c have different cell counts and endpoints. The Figure 3a matrices use shared query types and all opposite-assay reference types. The rank axes in Figure 4b and Supplementary Figure 3d run from RNA to ATAC horizontally and from ATAC to RNA vertically. Figure 5d retains the same donor weights under both reference rules. Figure 6a uses one colour scale centred on zero for both signs.
+
 ## Supplementary captions
 
 The caption step keeps the existing 9 pt embedded Arial text and 11.7 pt leading. It balances interword spacing and starts each final line at the left margin. It preserves the bold title and panel letters. The code checks each word and font weight, measures both margins and compares the panel region with the approved layout at 300 dpi. The verification record is in metadata/supplement/verification.json under the output directory. The input supplement in release_assets is the unmodified source for the layout process.

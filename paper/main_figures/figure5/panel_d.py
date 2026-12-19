@@ -52,7 +52,7 @@ def draw_d():
         if m==2:
             a.set_ylabel("Estimated − measured", fontsize=6.0, labelpad=1.1)
         else:
-            a.tick_params(axis="y", length=0)
+            a.tick_params(axis="y", left=True, labelleft=False)
         label(x+w/2, 13.0, name if m==3 else "scMACA centroid", 6.55,
               ha="center", weight="bold", color=colour)
     label(42, 52.1, "Measured CD25 induction", 6.45, ha="center")
@@ -71,7 +71,7 @@ def draw_d():
         if s==0:
             a.set_ylabel("Mean absolute error", fontsize=6.05, labelpad=1.2)
         else:
-            a.tick_params(axis="y", labelleft=False, length=0)
+            a.tick_params(axis="y", left=True, labelleft=True)
         label(x+w/2, 13, f"Seed {seed}", 6.4, weight="bold", ha="center")
     label(132.4, 52.1, "Eligible reference cultures", 6.45, ha="center")
     label(7.0, 57.4, "Solid line, mean bias. Donor 40 is shown in c.", 6.0, color=MUTED)

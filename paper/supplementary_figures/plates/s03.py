@@ -152,19 +152,22 @@ def build(fig):
     panel(5,157,'d','Reciprocal partner ranks across ten marrow donors')
     grid=pd.read_csv(DATA/'s03_joint.csv')
     bands=['1–15','16–50','51+']
+    donor=pd.read_csv(DATA/'s03_donor_recall.csv').pivot(index='donor',columns='method',values='percent')
+    assert len(donor)==10 and donor.notna().all().all()
     for i,(method,title) in enumerate([('scMACA_full','scMACA'),('Seurat_CCA','Seurat CCA')]):
         a=ax(15+28*i,167,22,22)
-        block=grid[grid.method==method].pivot(index='RNA_band',columns='ATAC_band',values='donor_weighted_percent').loc[bands,bands]
-        a.imshow(block,cmap=CM,vmin=0,vmax=35,aspect='equal')
+        # As in Figure 4b, RNA queries run left to right and ATAC queries bottom to top.
+        block=grid[grid.method==method].pivot(index='ATAC_band',columns='RNA_band',values='donor_weighted_percent').loc[bands,bands]
+        assert np.isclose(block.to_numpy().sum(),100) and np.isclose(block.iloc[0,0],donor[method].mean())
+        a.imshow(block,cmap=CM,vmin=0,vmax=35,aspect='equal',origin='lower')
         for (r,c),value in np.ndenumerate(block):
             a.text(c,r,f'{value:.1f}',va='center',ha='center',fontsize=6.2,color='white' if value>20 else INK)
         a.set_xticks(range(3),bands);a.set_yticks(range(3),bands if not i else ['']*3)
         a.tick_params(length=0,pad=1,labelsize=6);a.spines[:].set_visible(False)
         a.set_title(title,fontsize=7,weight='bold',pad=2)
-    label(40,195,'ATAC-query rank',6.6,ha='center')
+    label(40,195,'RNA → ATAC rank',6.6,ha='center')
     label(40,200,'Donor-weighted nuclei (%)',6.1,ha='center',color=MUTED)
-    fig.text(2/180,1-178/208,'RNA-query rank',fontsize=6.6,va='center',rotation=90)
-    donor=pd.read_csv(DATA/'s03_donor_recall.csv').pivot(index='donor',columns='method',values='percent')
+    fig.text(2/180,1-178/208,'ATAC → RNA rank',fontsize=6.6,va='center',rotation=90)
     label(91,164,'Top 15 in both directions',6.8,ha='center',weight='bold')
     a=ax(78,169,29,20);clean(a)
     for _,row in donor.iterrows():
@@ -174,8 +177,10 @@ def build(fig):
         a.plot(1,pair.iloc[1],'D',ms=2.6,color=ORANGE)
     a.set(xlim=(-.25,1.25),ylim=(0,35),xticks=[0,1],xticklabels=['scMACA','Seurat CCA'],yticks=[0,15,30])
     a.set_ylabel('Nuclei (%)',fontsize=6.3,labelpad=1)
-    label(92,199,'One line per donor',6.1,ha='center',color=MUTED)
-    label(144,164,'Ranks beyond the top 15',6.8,ha='center',weight='bold')
+    for x,method,col in [(0,'scMACA_full',TEAL),(1,'Seurat_CCA',ORANGE)]:
+        label(78+29*(x+.25)/1.5,195.5,f'{donor[method].mean():.2f}%',6.5,ha='center',color=col,weight='bold')
+    label(92.5,200,'Mean across donors',6.1,ha='center',color=MUTED)
+    label(147,164,'Ranks beyond the top 15',6.8,ha='center',weight='bold')
     m=pd.read_csv(DATA/'s03_missed.csv')
     a=ax(135,169,37,20);clean(a)
     for j,(direction,query) in enumerate([('RNA_to_ATAC','RNA'),('ATAC_to_RNA','ATAC')]):
@@ -185,6 +190,7 @@ def build(fig):
             a.plot([row.Q1,row.Q3],[y]*2,color=co,lw=2.6,solid_capstyle='butt')
             a.plot(row.median_rank,y,mark,mec='white',mew=.45,mfc=co,ms=4.3,zorder=3)
     a.set_ylim(-.45,1.45);a.set_xlim(15,340);a.set_xscale('log')
-    a.set_yticks([0,1],['ATAC','RNA']);a.set_xticks([20,50,100,300],['20','50','100','300'])
+    a.set_yticks([0,1],['ATAC → RNA','RNA → ATAC']);a.set_xticks([20,50,100,300],['20','50','100','300'])
     a.minorticks_off();a.spines['left'].set_visible(False);a.tick_params(axis='y',length=0)
-    label(125,199,'●  scMACA',6.3,color=TEAL);label(149,199,'◆  Seurat CCA',6.3,color=ORANGE)
+    label(153.5,195.5,'Partner rank (log scale)',6.2,ha='center',color=MUTED)
+    label(125,200,'●  scMACA',6.3,color=TEAL);label(149,200,'◆  Seurat CCA',6.3,color=ORANGE)
