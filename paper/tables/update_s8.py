@@ -270,29 +270,51 @@ def extend(sheet, contrasts, sensitivity, links, common, direct, preserve=False)
         breaks.set(attr, str(len(breaks)))
 
 
+def describe_endpoints(sheet, part, full):
+    """Keep query, reference and error definitions aligned across all supported layouts."""
+    if part == S1:
+        text_cell(sheet, "C8", "RNA and surface proteins (CD25, CD45RA and CCR7)")
+        text_cell(sheet, "C10", "RNA and surface proteins (CD25, CD69, CD45RA and CCR7)")
+        if full:
+            text_cell(sheet, "F8", "Fig. 5, Table 1, Suppl. Fig. 4a,b and Table S8")
+            text_cell(sheet, "F10", "Table 1, Table S8 and Suppl. Figs. 4c–e, 5")
+        for idx, height in ((8, 55), (10, 66)):
+            sheet.find(f".//{NS}row[@r='{idx}']").set("ht", str(height))
+    elif part == S8:
+        text_cell(sheet, "A3", "We transformed antibody count x as ln[1 + x / exp(mean(ln(1 + counts)))] within each cell’s panel. "
+                  "CD25 and CD69 errors use study-specific normalised protein units. CD45RA and CCR7 errors are dimensionless "
+                  "after division by each marker’s SD among eligible references.")
+        text_cell(sheet, "B6", "4,575 naive or memory CD4 and CD8 T cells from 10 donors after 24 h of anti-CD3/CD28. "
+                  "Each of 95 donor–run groups had ≥5 such T cells per culture.")
+        text_cell(sheet, "A31", "Queries and references were unstimulated T cells from different donors (10 per study). "
+                  "Lawlor used the T-cell subtypes and eligible donor–run groups in row 6, with medium alone and different "
+                  "runs for queries and references. Vallet used DMSO alone.")
+        sheet.find(f".//{NS}row[@r='31']").set("ht", "35")
+
+
 def update(base, dest, results, direct, preserve=False):
     # Preserve the native print layout, formula caches, hyperlinks and untouched worksheets.
     with ZipFile(base) as src, ZipFile(dest, "w") as out:
         for entry in src.infolist():
             raw = src.read(entry)
-            if entry.filename in (BOOK, S8) or (entry.filename == S1 and not preserve):
+            if entry.filename in (BOOK, S1, S8):
                 xml = ET.fromstring(raw)
                 if entry.filename == S1:
-                    text_cell(xml, "E8", "Ten donors each provided unstimulated T cells and T cells stimulated for 48 h with anti-CD3/CD28.")
-                    text_cell(xml, "E12", "Two processing batches from one vaccine study each included four different donors. We compared day 7 with pre-boost day 0 within donors.")
-                    for idx in (8, 12):
-                        xml.find(f".//{NS}row[@r='{idx}']").set("ht", "42")
+                    if not preserve:
+                        text_cell(xml, "E8", "Ten donors each provided unstimulated T cells and T cells stimulated for 48 h with anti-CD3/CD28.")
+                        text_cell(xml, "E12", "Two processing batches from one vaccine study each included four different donors. We compared day 7 with pre-boost day 0 within donors.")
+                        xml.find(f".//{NS}row[@r='12']").set("ht", "42")
                 elif entry.filename == S8 and not preserve:
                     text_cell(xml, "B5", "9,737 CD3-selected T cells from ten donors. Both cultures received DMSO. One received anti-CD3/CD28 for 48 h. We excluded azithromycin-treated cells.")
                     text_cell(xml, "D5", "Absolute error in each donor’s mean CD25 difference (stimulated minus unstimulated). The two cultures contain different cells. Donors have equal weight.")
                     xml.find(f".//{NS}row[@r='5']").set("ht", "79")
-                    text_cell(xml, "A31", "Each study contributed ten donors. Queries and references came from unstimulated T cells in Lawlor (medium alone) and Vallet (DMSO alone). We excluded the query donor and, in Lawlor, the query sequencing run from the references.")
                     extend(xml, *results, direct)
                 elif entry.filename == S8:
                     extend(xml, *results, direct, preserve=True)
                 else:
                     area = xml.find(f".//{NS}definedName[@name='_xlnm.Print_Area'][@localSheetId='7']")
                     area.text = f"'S8'!$A$1:$F${max(direct, default=86)}"
+                describe_endpoints(xml, entry.filename, bool(direct))
                 raw = ET.tostring(xml, encoding="UTF-8", xml_declaration=True, standalone=True)
             out.writestr(entry, raw)
 

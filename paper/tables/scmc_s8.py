@@ -252,8 +252,8 @@ def additional_page(add, extra, counts):
     """Summarise the other cultures and the link bound without refitting."""
     add(145)
     add(146, "title", "Exploratory comparison of CD45RA and CCR7 prediction in three stimulated cultures")
-    add(147, "note", "We used T cells from the same donors and fits as in rows 88–116. References came from "
-        "the same culture as the query but from other donors and, in Lawlor, other sequencing runs. "
+    add(147, "note", "References were T cells from other donors in the same culture condition. In Lawlor, "
+        "queries and references met the T-cell criteria in row 6 and came from different sequencing runs. "
         "LPS denotes lipopolysaccharide.")
     add(148, "note", "The joint error averages the two standardised absolute errors (row 32). We averaged "
         "seeds 1 and 18 within donors, then weighted the ten donors equally. Rows 33–34 describe M2–M4. "
