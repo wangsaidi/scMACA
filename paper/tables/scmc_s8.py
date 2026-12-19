@@ -1,7 +1,8 @@
 """Recompute the paired scMC comparison for Supplementary Table S8.
 
 No cells or fitted coordinates are distributed with this module. It consumes
-the three donor-level exports from paper/scmc_direct/score.py.
+the three donor-level exports from paper/scmc_direct/score.py. The optional
+last page also uses the graph summaries and the fixed-candidate stability audit.
 """
 from __future__ import annotations
 
@@ -12,9 +13,15 @@ from math import isclose, isfinite
 import numpy as np
 
 LAST_ROW = 144
+EXTENDED_ROW = 174
 BREAKS = (86, 116)
 SEEDS = ("1", "18")
 JOINT = {"lawlor": ("Baseline", 3643, 36), "vallet": ("N", 4980, 39)}
+STIMULATED = (
+    ("lawlor", "CD3_CD28", "Anti-CD3/CD28", 4575),
+    ("lawlor", "LPS", "LPS", 3913),
+    ("vallet", "D", "Anti-CD3/CD28, 48 h", 4757),
+)
 CULTURES = {"Both": "donor_excluded", "Matched": "donor_excluded_culture_matched"}
 ARMS = ("M0", "M1", "M2", "M3", "M4", "scMC")
 CD25 = {"no_link": "C", "pooled_pca": "B", "one_to_one": "F", "threshold": "E", "scMC": None}
@@ -49,30 +56,63 @@ def resample(diff, seed):
     return [float(diff.mean()), *map(float, limits), int((diff < -1e-12).sum())]
 
 
-def comparisons(root, base):
+def marker_arrays(records, study, condition, cells):
+    """Align both seeds and all six methods on the same ten donors."""
+    keys = [k for k in records if k[:2] == (study, condition)]
+    donors = sorted({k[3] for k in keys})
+    label = f"{study}/{condition}"
+    expected = {(study, condition, s, d, a) for s in SEEDS for d in donors for a in ARMS}
+    require(len(donors) == 10 and set(keys) == expected, f"Incomplete {label} marker records")
+    arrays = {(m, a): np.empty((2, 10)) for m in ("Joint", "CD45RA", "CCR7") for a in ARMS}
+    for i, seed in enumerate(SEEDS):
+        for idx, donor in enumerate(donors):
+            ref = records[study, condition, "1", donor, "M4"]
+            for arm in ARMS:
+                r = records[study, condition, seed, donor, arm]
+                for field in ("cells", "runs"):
+                    require(int(r[field]) == int(ref[field]) > 0, f"Different {field} in {label}")
+                for m in ("Joint", "CD45RA", "CCR7"):
+                    value = float(r[m])
+                    require(isfinite(value) and value >= 0, f"Invalid marker error in {label}")
+                    arrays[m, arm][i, idx] = value
+                check((float(r["CD45RA"]) + float(r["CCR7"])) / 2, r["Joint"], "joint error")
+        check(sum(int(records[study, condition, seed, d, "M4"]["cells"]) for d in donors), cells, label)
+    return donors, arrays
+
+
+def stability_counts(path, links, base):
+    """Check both the graph export and any M4 link counts already in S8."""
+    records = read(path, "cohort seed")
+    order = [(study, seed) for study in JOINT for seed in SEEDS]
+    require(set(records) == set(order) and len(links) == len(order), "Expected four stability records")
+    results = []
+    for i, (key, graph) in enumerate(zip(order, links, strict=True), 83):
+        r = records[key]
+        for field, expected in (("tau", 0.30), ("rho", 0.60), ("delta", 0.06)):
+            check(r[field], expected, f"{field} for {key}")
+        total, accepted, kept, rejected, excluded, uncertain = (
+            int(r[f]) for f in ("candidates", "accepted", "certified_accepted", "rejected",
+                                "certified_rejected", "uncertified"))
+        require(0 <= kept <= accepted and accepted > 0 and 0 <= excluded <= rejected
+                and total == accepted + rejected == kept + excluded + uncertain,
+                f"Inconsistent stability counts for {key}")
+        require(graph[:2] == [key[0].title(), f"Seed {key[1]}"] and accepted == graph[4],
+                f"Stability and M4 graph counts disagree for {key}")
+        if f"E{i}" in base:
+            check(accepted, base[f"E{i}"], f"M4 link count in S8!E{i}")
+        results.append([*graph[:2], total, accepted, kept, 100 * kept / accepted])
+    return results
+
+
+def comparisons(root, base, stability=None, links=None):
     paths = [root / f for f in ("joint/donors.csv", "cd25/donors.csv", "diagnostics/culture_checks.csv")]
     j = read(paths[0], "cohort condition seed donor arm")
     c = read(paths[1], "pool seed donor arm")
     h = read(paths[2], "seed method donor condition")
-    selected = {}
+    selected, participants = {}, {}
     for study, (condition, n, first) in JOINT.items():
-        keys = [k for k in j if k[:2] == (study, condition)]
-        donors = sorted({k[3] for k in keys})
-        require(len(donors) == 10 and len(keys) == 120, f"Incomplete {study} marker records")
-        arrays = {(m, a): np.empty((2, 10)) for m in ("Joint", "CD45RA", "CCR7") for a in ARMS}
-        for i, seed in enumerate(SEEDS):
-            for idx, donor in enumerate(donors):
-                ref = j[study, condition, "1", donor, "M4"]
-                for arm in ARMS:
-                    r = j[study, condition, seed, donor, arm]
-                    for field in ("cells", "runs"):
-                        require(int(r[field]) == int(ref[field]) > 0, f"Different {field} in {study}")
-                    for m in ("Joint", "CD45RA", "CCR7"):
-                        value = float(r[m])
-                        require(isfinite(value) and value >= 0, "Invalid marker error")
-                        arrays[m, arm][i, idx] = value
-                    check((float(r["CD45RA"]) + float(r["CCR7"])) / 2, r["Joint"], "joint error")
-            check(sum(int(j[study, condition, seed, d, "M4"]["cells"]) for d in donors), n, study)
+        participants[study], arrays = marker_arrays(j, study, condition, n)
+        for i in range(len(SEEDS)):
             check(base[f"F{first+i}"], n, study)
             for col, arm in zip("CDE", ARMS[2:5], strict=True):
                 check(arrays["Joint", arm][i].mean(), base[f"{col}{first+i}"], study)
@@ -119,10 +159,21 @@ def comparisons(root, base):
     audit = {"inputs": {f.relative_to(root).as_posix(): sha256(f.read_bytes()).hexdigest() for f in paths},
              "donors_per_study": 10, "seeds": [1, 18], "draws": DRAWS,
              "marker_bootstrap_seed": 20261212, "cd25_bootstrap_seed": 20261208}
-    return make_rows(selected, induction, diagnostic), audit
+    extra, counts = [], []
+    if stability is not None:
+        require(links is not None, "Stability checks require the M4 graph counts")
+        counts = stability_counts(stability, links, base)
+        audit["inputs"]["stability/summary.csv"] = sha256(stability.read_bytes()).hexdigest()
+        audit["stimulated_cells"] = {}
+        for study, condition, label, n in STIMULATED:
+            paired, arrays = marker_arrays(j, study, condition, n)
+            require(paired == participants[study], f"Donors differ in {study}/{condition}")
+            extra.append((study.title(), label, n, arrays))
+            audit["stimulated_cells"][f"{study}/{condition}"] = n
+    return make_rows(selected, induction, diagnostic, extra, counts), audit
 
 
-def make_rows(selected, induction, diagnostic):
+def make_rows(selected, induction, diagnostic, extra=(), counts=()):
     rows = {}
 
     def add(i, kind="space", values=(), formulas=None):
@@ -191,4 +242,57 @@ def make_rows(selected, induction, diagnostic):
             formulas["C"] = "$C$142"
         add(r, "culture", ["Pooled PCA" if name == "pooled_PCA" else name, *vals, vals[2]-vals[1]], formulas)
     require(set(rows) == set(range(87, LAST_ROW+1)), "Missing row in the scMC section")
+    if extra:
+        additional_page(add, extra, counts)
+        require(set(rows) == set(range(87, EXTENDED_ROW+1)), "Missing row in the additional comparisons")
     return dict(sorted(rows.items()))
+
+
+def additional_page(add, extra, counts):
+    """Summarise the other cultures and the link bound without refitting."""
+    add(145)
+    add(146, "title", "Exploratory comparison of CD45RA and CCR7 prediction in three stimulated cultures")
+    add(147, "note", "We used T cells from the same donors and fits as in rows 88–116. References came from "
+        "the same culture as the query but from other donors and, in Lawlor, other sequencing runs. "
+        "LPS denotes lipopolysaccharide.")
+    add(148, "note", "The joint error averages the two standardised absolute errors (row 32). We averaged "
+        "seeds 1 and 18 within donors, then weighted the ten donors equally. Rows 33–34 describe M2–M4. "
+        "Reductions compare full scMACA (M4) with scMC.")
+    add(149, "head", ["Study", "Culture (query cells)", "Input PCs (M0)", "Pooled PCA (M1)",
+                      "One-to-one (M2)", "Extra links (M3)"])
+    add(153, "head", ["Study", "Culture", "Full scMACA (M4)", "scMC", "Reduction relative to scMC (%)",
+                      "Donors with lower M4 error at both seeds (of 10)"])
+    add(157, "note", "Negative paired differences in joint error favour M4 over scMC. The 95% limits are the "
+        "2.5th and 97.5th percentiles of the mean difference across 10,000 paired resamples of ten donors "
+        "(seed 20261212). Predictions stayed fixed.")
+    add(158, "head", ["Study", "Culture", "Mean M4 − scMC", "Lower 95% limit", "Upper 95% limit",
+                      "Donors with lower mean M4 error (of 10)"])
+    add(162, "head", ["Study", "Culture", "CD45RA, M4", "CD45RA, scMC", "CCR7, M4", "CCR7, scMC"])
+    for i, (study, culture, n, arrays) in enumerate(extra):
+        label = [study, culture]
+        add(150+i, "means", [study, f"{culture} ({n:,})",
+                             *(float(arrays["Joint", a].mean()) for a in ARMS[:4])])
+        a, b = arrays["Joint", "M4"], arrays["Joint", "scMC"]
+        require(b.mean() > 0, "Relative reduction is undefined")
+        pct = 100 * (1 - float(a.mean()) / float(b.mean()))
+        win = int((a - b < -1e-12).all(axis=0).sum())
+        joint, marker = 154 + i, 163 + i
+        add(joint, "metric", [*label, float(a.mean()), float(b.mean()), pct, win],
+            {"C": f"AVERAGE(C{marker},E{marker})", "D": f"AVERAGE(D{marker},F{marker})",
+             "E": f'IF(D{joint}=0,"n.a.",100*(1-C{joint}/D{joint}))'})
+        add(159+i, "value", [*label, *resample((a-b).mean(axis=0), 20261212)],
+            {"C": f"C{joint}-D{joint}"})
+        add(marker, "means", [*label, *(float(arrays[m, arm].mean())
+                                        for m in ("CD45RA", "CCR7") for arm in ("M4", "scMC"))])
+    add(166)
+    add(167, "title", "Stability of accepted metatype links under bounded changes in similarity (Eq. 4a)")
+    add(168, "note", "We held the candidate pairs and thresholds (τ = 0.30, ρ = 0.60) fixed. Each finite "
+        "similarity score could change by at most δ = 0.06 in either direction. Row and column maxima "
+        "could change. We counted each cross-batch pair once.")
+    add(169, "note", "A link must remain accepted if its margin in Eq. (4a) is at least δ. Other links "
+        "may also persist. The percentage is the share of accepted M4 links meeting this sufficient "
+        "condition. The bound applies to matching decisions only.")
+    add(170, "head", ["Study", "Fit seed", "Candidate pairs", "Accepted links (M4)",
+                      "Links guaranteed to remain", "Guaranteed share (%)"])
+    for i, values in enumerate(counts, 171):
+        add(i, "stability", values, {"D": f"E{i-88}", "F": f"100*E{i}/D{i}"})

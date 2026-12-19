@@ -80,7 +80,7 @@ def simulation_composition():
     return result
 
 
-def supplementary(output):
+def supplementary(output, stability=None):
     specs = json.loads((DATA / "supplementary_design.json").read_text(encoding="utf-8"))
     computed = {"S2": genotype_concordance(), "S3": donor_errors(), "S5": simulation_composition()}
     book = Workbook()
@@ -103,10 +103,15 @@ def supplementary(output):
         root = HERE.parents[1]
         graphs = HERE.parent / "revision/inputs/partner_effect_20261212/report/graphs.csv"
         induction = root / "release_assets/scMACA_table_inputs.zip"
+        if stability is None:
+            default = root / "release_assets/stability/summary.csv"
+            if default.is_file():
+                stability = default
         checked = Path(tmp) / "checked"
         subprocess.run([sys.executable, "-B", str(HERE / "update_s8.py"),
                         "--base", str(extended), "--graphs", str(graphs),
                         "--induction", str(induction), "--scmc", str(root / "release_assets/scmc_direct"),
+                        *(["--stability", str(stability)] if stability is not None else []),
                         "--out", str(checked)], check=True)
         shutil.copyfile(checked / target.name, target)
         shutil.copyfile(checked / "s8_checks.json", output / "s8_checks.json")
@@ -163,6 +168,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path, help="Destination for Excel workbooks and cell companions")
     parser.add_argument("--source-inputs", type=Path, help="Verified scMACA_table_inputs.zip or its extracted folder")
+    parser.add_argument("--stability", type=Path,
+                        help="S8 link audit CSV (default: release_assets/stability/summary.csv if present)")
     parser.add_argument("--figures", nargs="+", type=int, choices=range(2, 7),
                         help="Subset of Source Data workbooks to rebuild (default with inputs: 2 through 6)")
     args = parser.parse_args()
@@ -172,7 +179,7 @@ def main():
     dest.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dest) as temp:
         stage = Path(temp)
-        supplementary(stage)
+        supplementary(stage, args.stability)
         if args.source_inputs:
             build_figures(args.source_inputs.resolve(), sorted(set(args.figures or range(2, 7))), stage)
         for file in sorted(stage.rglob("*")):

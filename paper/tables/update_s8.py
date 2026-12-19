@@ -16,7 +16,7 @@ from zipfile import ZipFile
 from lxml import etree as ET
 import numpy as np
 from openpyxl import load_workbook
-from scmc_s8 import BREAKS, LAST_ROW, comparisons
+from scmc_s8 import BREAKS, EXTENDED_ROW, LAST_ROW, comparisons
 
 SEEDS = (1, 18)
 BOTH, MATCHED = "donor_excluded", "donor_excluded_culture_matched"
@@ -34,6 +34,7 @@ S1 = "xl/worksheets/sheet1.xml"
 S8 = "xl/worksheets/sheet8.xml"
 BOOK = "xl/workbook.xml"
 NAME = "scMACA_Supplementary_Tables.xlsx"
+BASE_ROWS = (57, 86, LAST_ROW, EXTENDED_ROW)
 
 
 def require(ok, message):
@@ -158,23 +159,28 @@ def text_cell(sheet, address, value):
     node.text = value
 
 
-def extend(sheet, contrasts, sensitivity, links, common, direct):
+def extend(sheet, contrasts, sensitivity, links, common, direct, preserve=False):
     data, merges = sheet.find(NS+"sheetData"), sheet.find(NS+"mergeCells")
     original = {int(r.get("r")): r for r in data}
-    require(max(original) in (57, 86, LAST_ROW), "Expected extended or revised Table S8")
+    require(max(original) in BASE_ROWS, "Expected extended or revised Table S8")
+    # A complete earlier edition already has the first five pages. Check its
+    # cached numbers against the recalculations, retaining their exact precision.
+    keep = LAST_ROW if preserve else 57
     for idx, row in original.items():
-        if idx > 57:
+        if idx > keep:
             data.remove(row)
     for merge in list(merges):
-        if int(merge.get("ref").split(":")[0][1:]) > 57:
+        if int(merge.get("ref").split(":")[0][1:]) > keep:
             merges.remove(merge)
 
     def styles(row):
         return [cell.get("s") for cell in original[row]]
 
     def add(idx, values=(), kind="space", formulas=None):
+        if idx <= keep:
+            return
         height = {"space": 8, "title": 24, "note": 31, "head": 32}.get(kind, 18)
-        if idx in (100, 110):
+        if idx in (100, 110, 153, 158):
             height = 45
         row = ET.SubElement(data, NS+"row", r=str(idx), ht=str(height), customHeight="1")
         if not values:
@@ -199,6 +205,9 @@ def extend(sheet, contrasts, sensitivity, links, common, direct):
                 fmt[5] = fmt[2]
             if kind == "count":
                 fmt[2:] = [fmt[5]] * 4
+            if kind == "stability":
+                fmt[2:5] = [fmt[5]] * 3
+                fmt[5] = styles(36 + idx % 2)[2]
         for col, val, style in zip("ABCDEF"[:len(values)], values, fmt, strict=True):
             string = isinstance(val, str)
             cell = ET.SubElement(row, NS+"c", r=col+str(idx), s=style, t="str" if string else "n")
@@ -246,36 +255,44 @@ def extend(sheet, contrasts, sensitivity, links, common, direct):
     for i, (kind, values, formulas) in direct.items():
         add(i, values, kind, formulas)
     merges.set("count", str(len(merges)))
-    sheet.find(NS+"dimension").set("ref", f"A1:F{LAST_ROW if direct else 86}")
+    last = max(direct, default=86)
+    sheet.find(NS+"dimension").set("ref", f"A1:F{last}")
+    if last == EXTENDED_ROW:
+        # A4 export from Excel can split the last column off an A3 sheet.
+        # Retain the six manual page groups, including the repeated title.
+        sheet.find(NS+"pageSetup").attrib.update(
+            {"paperSize": "9", "orientation": "landscape", "scale": "67"})
     breaks = sheet.find(NS+"rowBreaks")
-    for row in (57, *(BREAKS if direct else ())):
-        if not any(b.get("id") == str(row) for b in breaks):
+    for row in (57, *BREAKS, LAST_ROW):
+        if row < last and not any(b.get("id") == str(row) for b in breaks):
             ET.SubElement(breaks, NS+"brk", id=str(row), min="0", max="16383", man="1")
     for attr in ("count", "manualBreakCount"):
         breaks.set(attr, str(len(breaks)))
 
 
-def update(base, dest, results, direct):
+def update(base, dest, results, direct, preserve=False):
     # Preserve the native print layout, formula caches, hyperlinks and untouched worksheets.
     with ZipFile(base) as src, ZipFile(dest, "w") as out:
         for entry in src.infolist():
             raw = src.read(entry)
-            if entry.filename in (BOOK, S1, S8):
+            if entry.filename in (BOOK, S8) or (entry.filename == S1 and not preserve):
                 xml = ET.fromstring(raw)
                 if entry.filename == S1:
                     text_cell(xml, "E8", "Ten donors each provided unstimulated T cells and T cells stimulated for 48 h with anti-CD3/CD28.")
                     text_cell(xml, "E12", "Two processing batches from one vaccine study each included four different donors. We compared day 7 with pre-boost day 0 within donors.")
                     for idx in (8, 12):
                         xml.find(f".//{NS}row[@r='{idx}']").set("ht", "42")
-                elif entry.filename == S8:
+                elif entry.filename == S8 and not preserve:
                     text_cell(xml, "B5", "9,737 CD3-selected T cells from ten donors. Both cultures received DMSO. One received anti-CD3/CD28 for 48 h. We excluded azithromycin-treated cells.")
                     text_cell(xml, "D5", "Absolute error in each donor’s mean CD25 difference (stimulated minus unstimulated). The two cultures contain different cells. Donors have equal weight.")
                     xml.find(f".//{NS}row[@r='5']").set("ht", "79")
                     text_cell(xml, "A31", "Each study contributed ten donors. Queries and references came from unstimulated T cells in Lawlor (medium alone) and Vallet (DMSO alone). We excluded the query donor and, in Lawlor, the query sequencing run from the references.")
                     extend(xml, *results, direct)
+                elif entry.filename == S8:
+                    extend(xml, *results, direct, preserve=True)
                 else:
                     area = xml.find(f".//{NS}definedName[@name='_xlnm.Print_Area'][@localSheetId='7']")
-                    area.text = f"'S8'!$A$1:$F${LAST_ROW if direct else 86}"
+                    area.text = f"'S8'!$A$1:$F${max(direct, default=86)}"
                 raw = ET.tostring(xml, encoding="UTF-8", xml_declaration=True, standalone=True)
             out.writestr(entry, raw)
 
@@ -287,8 +304,12 @@ def run():
                         help="Figure 5 source workbook, induction CSV or scMACA_table_inputs.zip")
     parser.add_argument("--graphs", type=Path, required=True, help="Graph summary from paper/revision/run.py")
     parser.add_argument("--scmc", type=Path, help="Donor summaries from paper/scmc_direct/score.py")
+    parser.add_argument("--stability", type=Path,
+                        help="Fixed-candidate summary.csv for the additional S8 page (requires --scmc)")
     parser.add_argument("--out", type=Path, required=True, help="Fresh directory for final workbook and checks")
     args = parser.parse_args()
+    if args.stability is not None and args.scmc is None:
+        parser.error("--stability requires --scmc")
     args.out.mkdir(exist_ok=True, parents=True)
     target = args.out / NAME
     if target.exists() or target.resolve() == args.base.resolve():
@@ -297,19 +318,22 @@ def run():
     try:
         require(wb.sheetnames == [f"S{i}" for i in range(1, 9)], "Expected S1 to S8")
         sheet = wb["S8"]
-        require(sheet.max_row in (57, 86, LAST_ROW) and sheet["A57"].value == "Vallet", "Wrong base workbook")
-        require(sheet.max_row != LAST_ROW or args.scmc, "Pass --scmc to retain the direct comparison.")
+        require(sheet.max_row in BASE_ROWS and sheet["A57"].value == "Vallet", "Wrong base workbook")
+        require(sheet.max_row < LAST_ROW or args.scmc, "Pass --scmc to retain the direct comparison.")
+        require(sheet.max_row < EXTENDED_ROW or args.stability, "Pass --stability to retain the additional page.")
+        preserve = sheet.max_row >= LAST_ROW and args.stability is not None
         original = {c.coordinate: c.value for r in sheet.rows for c in r if c.value is not None}
     finally:
         wb.close()
     results = calculate(args.induction, args.graphs, original)
-    direct, provenance = comparisons(args.scmc, original) if args.scmc else ({}, {})
-    update(args.base, target, results, direct)
+    direct, provenance = comparisons(args.scmc, original, args.stability, results[2]) if args.scmc else ({}, {})
+    update(args.base, target, results, direct, preserve=preserve)
     with ZipFile(target) as z:
         require(z.testzip() is None, "Invalid XLSX archive")
     wb = load_workbook(target, read_only=True, data_only=True)
     try:
         cells = {c.coordinate: c.value for r in wb["S8"].rows for c in r if c.value is not None}
+        require(wb["S8"].max_row == max(direct, default=86), "Incorrect S8 print extent")
         for start, rows in zip((63, 75, 83), results[:3], strict=True):
             for i, row in enumerate(rows, start):
                 for letter, val in zip("ABCDEF", row, strict=True):
